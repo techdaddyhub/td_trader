@@ -1,6 +1,6 @@
 // TD TRADER - Global Application Configuration
-import 'config_storage_stub.dart'
-    if (dart.library.io) 'config_storage_io.dart' as storage;
+import 'config_storage_stub.dart' if (dart.library.io) 'config_storage_io.dart'
+    as storage;
 
 class AppConfig {
   static const String appName = 'TD TRADER';
@@ -19,10 +19,7 @@ class AppConfig {
   static String baseUrl = defaultCloudUrl;
   static const String apiPrefix = '/api/v1';
   static String get wsUrl =>
-      (baseUrl.startsWith('https://')
-          ? baseUrl.replaceFirst('https', 'wss')
-          : baseUrl.replaceFirst('http', 'ws')) +
-      '/ws';
+      '${baseUrl.startsWith('https://') ? baseUrl.replaceFirst('https', 'wss') : baseUrl.replaceFirst('http', 'ws')}/ws';
   static String get apiBaseUrl => '$baseUrl$apiPrefix';
 
   static Future<void> loadSavedBaseUrl() async {
@@ -69,12 +66,5 @@ class AppConfig {
   ];
 
   // Supported Timeframes
-  static const List<String> timeframes = [
-    'M5',
-    'M15',
-    'M30',
-    'H1',
-    'H4',
-    'D1'
-  ];
+  static const List<String> timeframes = ['M5', 'M15', 'M30', 'H1', 'H4', 'D1'];
 }

@@ -102,10 +102,10 @@ class VoiceWaveWidget extends StatelessWidget {
                     fontSize: 14,
                   ),
                 ),
-                Text(
+                const Text(
                   'Tap mic to ask "Analyse gold" or "Check my account risk"',
-                  style: const TextStyle(
-                      color: AppColors.textSecondary, fontSize: 12),
+                  style:
+                      TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -177,8 +177,8 @@ class EmergencyControlPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: const [
+          const Row(
+            children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.bearishRed),
               SizedBox(width: 8),
               Text(

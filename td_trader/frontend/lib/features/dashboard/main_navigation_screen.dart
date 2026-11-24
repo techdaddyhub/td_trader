@@ -64,15 +64,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 1,
-        title: Row(
+        title: const Row(
           children: [
-            const TechDaddyLogo(size: 32, showText: false),
-            const SizedBox(width: 8),
+            TechDaddyLogo(size: 32, showText: false),
+            SizedBox(width: 8),
             Flexible(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
@@ -159,14 +159,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(color: AppColors.surfaceLight),
+            const DrawerHeader(
+              decoration: BoxDecoration(color: AppColors.surfaceLight),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Row(
-                    children: const [
+                    children: [
                       TechDaddyLogo(size: 46, showText: false),
                       SizedBox(width: 12),
                       Column(
@@ -191,14 +191,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  const Text(
+                  SizedBox(height: 10),
+                  Text(
                     'Trade Smarter. Think Faster. Let AI Explain.',
                     style:
                         TextStyle(color: AppColors.textSecondary, fontSize: 11),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
+                  SizedBox(height: 4),
+                  Text(
                     'Copyright © 2026 TechDaddy',
                     style: TextStyle(
                         color: AppColors.goldAccent,

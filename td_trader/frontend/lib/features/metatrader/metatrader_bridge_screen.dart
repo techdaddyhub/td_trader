@@ -103,8 +103,8 @@ class _MetaTraderBridgeScreenState extends State<MetaTraderBridgeScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: const [
+                      const Row(
+                        children: [
                           Icon(Icons.bolt, color: AppColors.primaryCyan),
                           SizedBox(width: 8),
                           Text('LIVE EA BRIDGE STATUS',
@@ -251,7 +251,8 @@ class _MetaTraderBridgeScreenState extends State<MetaTraderBridgeScreen> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.binanceGold.withValues(alpha: 0.4)),
+              border: Border.all(
+                  color: AppColors.binanceGold.withValues(alpha: 0.4)),
             ),
             child: const Text(
               '• OPTION A — DERIV NATIVE API (No PC/MT5 Needed):\n'
@@ -281,9 +282,9 @@ class _MetaTraderBridgeScreenState extends State<MetaTraderBridgeScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: AppColors.border),
             ),
-            child: Column(
+            child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   '1. Locate EA Files in your TD Trader installation:\n'
                   '   • td_trader/metatrader_bridge/experts/TDTrader_Bridge_MT4.mq4\n'

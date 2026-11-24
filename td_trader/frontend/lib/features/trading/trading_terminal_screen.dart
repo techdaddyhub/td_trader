@@ -162,8 +162,9 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
         'is_authorized_live': false,
       });
       if (mounted) {
-        await Provider.of<AccountProvider>(context, listen: false)
-            .loadAccounts();
+        final provider = Provider.of<AccountProvider>(context, listen: false);
+        await provider.loadAccounts();
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content:
@@ -247,8 +248,7 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
                   Expanded(
                     child: Text(
                       accountProvider.errorMessage!,
-                      style:
-                          const TextStyle(color: Colors.white, fontSize: 12),
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

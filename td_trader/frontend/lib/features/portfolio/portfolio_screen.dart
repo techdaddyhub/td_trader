@@ -81,8 +81,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: Row(
-                        children: const [
+                      child: const Row(
+                        children: [
                           Icon(Icons.verified_user,
                               color: AppColors.primaryCyan, size: 20),
                           SizedBox(width: 10),
@@ -145,8 +145,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                           _buildExposureBar(
                               'Forex Markets', 0.35, AppColors.primaryCyan),
                           const SizedBox(height: 12),
-                          _buildExposureBar('Deriv Synthetics (V75 / Boom / Crash)',
-                              0.25, AppColors.binanceGold),
+                          _buildExposureBar(
+                              'Deriv Synthetics (V75 / Boom / Crash)',
+                              0.25,
+                              AppColors.binanceGold),
                           const SizedBox(height: 12),
                           _buildExposureBar('Precious Metals (Gold/Silver)',
                               0.20, AppColors.goldAccent),

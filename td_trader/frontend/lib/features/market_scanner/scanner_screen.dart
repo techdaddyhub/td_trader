@@ -561,10 +561,10 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
                                     ],
                                   ),
                                   if (!opp.isRealTime)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 8),
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 8),
                                       child: Row(
-                                        children: const [
+                                        children: [
                                           Icon(Icons.access_time,
                                               size: 12,
                                               color: AppColors.warningAmber),

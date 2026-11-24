@@ -54,6 +54,7 @@ class _AccountManagerScreenState extends State<AccountManagerScreen> {
               Navigator.pop(ctx);
               await Provider.of<AccountProvider>(context, listen: false)
                   .authorizeLive(true);
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                     content: Text(
@@ -105,8 +106,8 @@ class _AccountManagerScreenState extends State<AccountManagerScreen> {
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: Row(
-                    children: const [
+                  child: const Row(
+                    children: [
                       Icon(Icons.lock_outline,
                           size: 16, color: AppColors.primaryCyan),
                       SizedBox(width: 8),
@@ -156,8 +157,7 @@ class _AccountManagerScreenState extends State<AccountManagerScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       '#${acct.accountNumber} • ${acct.platform.replaceAll("_", " ")}',
@@ -293,7 +293,8 @@ class _AccountManagerScreenState extends State<AccountManagerScreen> {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(label,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 10)),
           ),
           const SizedBox(height: 2),
           FittedBox(

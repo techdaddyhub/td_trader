@@ -15,8 +15,8 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
   String _selectedStrategy = 'MA_Crossover';
   String _selectedInstrument = 'EURUSD';
   String _selectedTimeframe = 'H1';
-  double _initialBalance = 10000.0;
-  double _riskPct = 1.0;
+  final double _initialBalance = 10000.0;
+  final double _riskPct = 1.0;
   bool _isLoading = false;
   Map<String, dynamic>? _result;
   List<dynamic>? _comparisonResults;
@@ -68,6 +68,7 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
         _result = res;
       });
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text('Backtest error: $e'),
@@ -93,6 +94,7 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
         _comparisonResults = res;
       });
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text('Comparison error: $e'),
@@ -277,8 +279,8 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: AppColors.border),
               ),
-              child: Row(
-                children: const [
+              child: const Row(
+                children: [
                   Icon(Icons.shield_outlined,
                       size: 16, color: AppColors.primaryCyan),
                   SizedBox(width: 8),

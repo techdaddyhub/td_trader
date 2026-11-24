@@ -121,7 +121,8 @@ void showConnectMetaTraderDialog(BuildContext context) {
 
         return AlertDialog(
           backgroundColor: AppColors.surface,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(
@@ -332,7 +333,8 @@ void showConnectMetaTraderDialog(BuildContext context) {
                         color: AppColors.primaryCyan.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                            color: AppColors.primaryCyan.withValues(alpha: 0.3)),
+                            color:
+                                AppColors.primaryCyan.withValues(alpha: 0.3)),
                       ),
                       child: const Text(
                         'Create a Deriv API Token at app.deriv.com/account/api-token with Read + Trade scopes, then click VERIFY TOKEN to auto-load your CR/VRTC account.',
@@ -416,9 +418,8 @@ void showConnectMetaTraderDialog(BuildContext context) {
                                   derivVerifyStatus = null;
                                 });
                                 try {
-                                  final info = await apiService.verifyDerivToken(
-                                      token,
-                                      appId: appId);
+                                  final info = await apiService
+                                      .verifyDerivToken(token, appId: appId);
                                   setDialogState(() {
                                     isVerifyingDeriv = false;
                                     derivVerifyOk = true;
@@ -454,10 +455,12 @@ void showConnectMetaTraderDialog(BuildContext context) {
                                   setDialogState(() {
                                     isVerifyingDeriv = false;
                                     derivVerifyOk = false;
-                                    final cleanErr = ApiService.formatUserFriendlyError(e)
-                                        .replaceAll('Exception:', '')
-                                        .trim();
-                                    derivVerifyStatus = 'Verification failed: $cleanErr';
+                                    final cleanErr =
+                                        ApiService.formatUserFriendlyError(e)
+                                            .replaceAll('Exception:', '')
+                                            .trim();
+                                    derivVerifyStatus =
+                                        'Verification failed: $cleanErr';
                                   });
                                 }
                               },
@@ -503,10 +506,11 @@ void showConnectMetaTraderDialog(BuildContext context) {
                       labelText: isDerivApi
                           ? 'Deriv Account ID (CR / VRTC)'
                           : 'Account Login / ID',
-                      hintText:
-                          isDerivApi ? 'e.g. VRTC123456 or CR987654' : 'e.g. 202477407',
-                      prefixIcon:
-                          const Icon(Icons.person, color: AppColors.binanceGold, size: 20),
+                      hintText: isDerivApi
+                          ? 'e.g. VRTC123456 or CR987654'
+                          : 'e.g. 202477407',
+                      prefixIcon: const Icon(Icons.person,
+                          color: AppColors.binanceGold, size: 20),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -516,8 +520,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                         child: TextField(
                           controller: brokerController,
                           decoration: const InputDecoration(
-                              labelText: 'Broker',
-                              hintText: 'Deriv (SVG) LLC'),
+                              labelText: 'Broker', hintText: 'Deriv (SVG) LLC'),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -525,8 +528,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                         child: TextField(
                           controller: serverController,
                           decoration: const InputDecoration(
-                              labelText: 'Server',
-                              hintText: 'Deriv-Demo'),
+                              labelText: 'Server', hintText: 'Deriv-Demo'),
                         ),
                       ),
                     ],
@@ -539,10 +541,9 @@ void showConnectMetaTraderDialog(BuildContext context) {
                       decoration: const InputDecoration(
                         labelText: 'Account Password',
                         hintText: 'Master or Investor Password',
-                        prefixIcon:
-                            Icon(Icons.lock, color: AppColors.binanceGold, size: 20),
-                        helperText:
-                            'Encrypted at rest with AES-256.',
+                        prefixIcon: Icon(Icons.lock,
+                            color: AppColors.binanceGold, size: 20),
+                        helperText: 'Encrypted at rest with AES-256.',
                       ),
                     ),
                   ],
@@ -594,8 +595,8 @@ void showConnectMetaTraderDialog(BuildContext context) {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: const [
+                          const Row(
+                            children: [
                               Icon(Icons.warning_amber,
                                   color: AppColors.binanceGold, size: 20),
                               SizedBox(width: 8),
@@ -673,10 +674,12 @@ void showConnectMetaTraderDialog(BuildContext context) {
                         return;
                       }
 
-                      if (isDerivApi && passwordController.text.trim().isEmpty) {
+                      if (isDerivApi &&
+                          passwordController.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                              content: Text('Please enter your Deriv API Token.')),
+                              content:
+                                  Text('Please enter your Deriv API Token.')),
                         );
                         return;
                       }
@@ -724,6 +727,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                           await Provider.of<AccountProvider>(context,
                                   listen: false)
                               .loadAccounts();
+                          if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -748,7 +752,9 @@ void showConnectMetaTraderDialog(BuildContext context) {
                 child: Text(
                   isLive ? 'CONNECT LIVE ACCOUNT' : 'CONNECT DEMO ACCOUNT',
                   style: const TextStyle(
-                      fontWeight: FontWeight.w900, letterSpacing: 0.5, fontSize: 13),
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                      fontSize: 13),
                 ),
               ),
             ),

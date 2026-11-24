@@ -124,8 +124,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: const [
+                  const Row(
+                    children: [
                       Icon(Icons.computer,
                           color: AppColors.binanceGold, size: 24),
                       SizedBox(width: 8),
@@ -179,7 +179,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 fontSize: 11,
                                 color: AppColors.bullishGreen,
                                 fontWeight: FontWeight.bold)),
-                        onPressed: () => _applyPreset(AppConfig.defaultCloudUrl),
+                        onPressed: () =>
+                            _applyPreset(AppConfig.defaultCloudUrl),
                       ),
                       ActionChip(
                         backgroundColor: AppColors.surfaceLight,
@@ -283,18 +284,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             color: AppColors.surfaceLight,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: ExpansionTile(
+            child: const ExpansionTile(
               initiallyExpanded: false,
-              leading:
-                  const Icon(Icons.help_outline, color: AppColors.binanceGold),
-              title: const Text(
+              leading: Icon(Icons.help_outline, color: AppColors.binanceGold),
+              title: Text(
                 'How to Connect Android to Your PC in 3 Steps',
                 style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary),
               ),
-              children: const [
+              children: [
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Column(
@@ -450,10 +450,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             color: AppColors.surface,
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
+            child: const Padding(
+              padding: EdgeInsets.all(20),
               child: Column(
-                children: const [
+                children: [
                   TechDaddyLogo(size: 64, showText: true, showCopyright: true),
                   SizedBox(height: 12),
                   Text(

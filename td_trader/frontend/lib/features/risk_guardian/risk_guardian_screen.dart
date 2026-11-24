@@ -103,12 +103,14 @@ class _RiskGuardianScreenState extends State<RiskGuardianScreen> {
                             try {
                               await risk.triggerEmergency(
                                   activeAcct.id, act, confirm);
+                              if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                     content: Text(
                                         'Emergency Action Executed: $act')),
                               );
                             } catch (e) {
+                              if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                     content: Text('Action Failed: $e'),
