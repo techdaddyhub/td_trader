@@ -306,7 +306,7 @@ jobs:
   # ==========================================
   create-release:
     name: Publish Official GitHub Release
-    if: always() && !cancelled()
+    if: always() && !cancelled() && needs.build-android.result == 'success' && needs.build-web.result == 'success'
     needs: [build-android, build-web, build-linux, build-windows, build-macos]
     runs-on: ubuntu-latest
     steps:

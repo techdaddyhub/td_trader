@@ -46,13 +46,13 @@ void showConnectMetaTraderDialog(BuildContext context) {
       'platform': 'MT5_LIVE',
     },
     'Deriv-API-Demo (Token)': {
-      'broker': 'Deriv Native WS API',
-      'server': 'ws.derivws.com',
+      'broker': 'Deriv Native API',
+      'server': 'api.derivws.com',
       'platform': 'DERIV_API_DEMO',
     },
     'Deriv-API-Live (Real CR Token)': {
-      'broker': 'Deriv Native WS API',
-      'server': 'ws.derivws.com',
+      'broker': 'Deriv Native API',
+      'server': 'api.derivws.com',
       'platform': 'DERIV_API_LIVE',
     },
     'ICMarkets-Live': {
@@ -337,7 +337,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                                 AppColors.primaryCyan.withValues(alpha: 0.3)),
                       ),
                       child: const Text(
-                        'Create a Deriv API Token at app.deriv.com/account/api-token with Read + Trade scopes, then click VERIFY TOKEN to auto-load your CR/VRTC account.',
+                        'Create a Deriv Personal Access Token (PAT) & App ID at developers.deriv.com (with trade scope), paste both below, and tap VERIFY TOKEN to auto-load your Demo/Real account.',
                         style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 11,
@@ -445,9 +445,11 @@ void showConnectMetaTraderDialog(BuildContext context) {
                                             platform)
                                         .toString();
                                     brokerController.text =
-                                        'Deriv Native WS API';
+                                        'Deriv Native API';
                                     serverController.text =
-                                        'ws.derivws.com (AppID: $appId)';
+                                        (info['server'] ??
+                                                'api.derivws.com (AppID: $appId)')
+                                            .toString();
                                     derivVerifyStatus =
                                         'Verified ${(info['is_virtual'] == true) ? "DEMO" : "REAL LIVE"} account ${info['loginid']} • Balance: ${info['balance']} ${info['currency']}';
                                   });

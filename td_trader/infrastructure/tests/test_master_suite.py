@@ -510,6 +510,50 @@ class MasterTDTraderTestSuite(unittest.TestCase):
         finally:
             bridge_connector.connected_terminals.pop(mt_acct_num, None)
 
+    def test_09_production_readiness_and_deriv_v1(self):
+        from unittest.mock import patch, AsyncMock
+        from td_trader.backend.app.services.deriv_connector import deriv_connector
+
+        # 1. Verify scan-now endpoint serializes SignalResponse cleanly without HTTP 500
+        scan_res = self.client.post("/api/v1/scanner/scan-now", json={})
+        self.assertEqual(scan_res.status_code, 200, scan_res.text)
+        sdata = scan_res.json()
+        self.assertEqual(sdata["status"], "SCAN_COMPLETE")
+        self.assertIsInstance(sdata["top_ranked"], list)
+        self.assertGreater(sdata["total_opportunities"], 0)
+
+        # 2. Verify default Paper Trading account exists out-of-the-box
+        accts_res = self.client.get("/api/v1/accounts/")
+        self.assertEqual(accts_res.status_code, 200)
+        accts = accts_res.json()
+        self.assertTrue(len(accts) >= 1, "Expected seeded default paper account")
+
+        # 3. Verify Deriv 2026 API v1 REST token verification flow
+        mock_v1_accounts = [
+            {
+                "account_id": "DOT90004580",
+                "balance": 10000.0,
+                "currency": "USD",
+                "account_type": "demo",
+                "status": "active",
+                "group": "row",
+            }
+        ]
+        with patch.object(
+            deriv_connector, "_fetch_v1_accounts", new=AsyncMock(return_value=(mock_v1_accounts, None))
+        ):
+            v1_res = self.client.post("/api/v1/brokers/deriv/verify-token", json={
+                "api_token": "deriv_pat_v1_token_example",
+                "app_id": "65432",
+            })
+            self.assertEqual(v1_res.status_code, 200, v1_res.text)
+            vdata = v1_res.json()
+            self.assertTrue(vdata["verified"])
+            self.assertEqual(vdata["api_version"], "v1")
+            self.assertEqual(vdata["loginid"], "DOT90004580")
+            self.assertEqual(vdata["recommended_platform"], "DERIV_API_DEMO")
+            self.assertIn("api.derivws.com", vdata["server"])
+
 if __name__ == "__main__":
     unittest.main()
 

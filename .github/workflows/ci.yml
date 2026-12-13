@@ -59,4 +59,8 @@ jobs:
 
       - name: Analyze Flutter Code
         working-directory: td_trader/frontend
-        run: flutter analyze --no-fatal-infos || true
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run Flutter Widget Tests
+        working-directory: td_trader/frontend
+        run: flutter test

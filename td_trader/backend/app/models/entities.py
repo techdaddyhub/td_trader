@@ -260,6 +260,53 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 def init_db():
     Base.metadata.create_all(bind=engine)
+    # Seed default workspace user & ready-to-trade Risk-Free Paper account for instant first-launch usability
+    db = SessionLocal()
+    try:
+        default_user = db.query(User).filter(User.id == 1).first()
+        if not default_user:
+            from td_trader.backend.app.core.security import hash_password
+            default_user = User(
+                id=1,
+                email="trader@tdtrader.io",
+                full_name="TD Trader",
+                hashed_password=hash_password("TDTraderDefault#2026"),
+                is_active=True,
+            )
+            db.add(default_user)
+            db.commit()
+            db.refresh(default_user)
+
+        has_account = db.query(TradingAccount).filter(TradingAccount.user_id == default_user.id).first()
+        if not has_account:
+            paper_acct = TradingAccount(
+                user_id=default_user.id,
+                account_number="PAPER-1001",
+                broker_name="TD Trader Risk-Free Paper",
+                server="TD-Cloud-Paper-01",
+                platform="PAPER_TRADING",
+                currency="USD",
+                balance=10000.0,
+                equity=10000.0,
+                free_margin=10000.0,
+                is_auto_trading_enabled=True,
+                is_authorized_live=False,
+                connection_status="CONNECTED",
+            )
+            db.add(paper_acct)
+            db.commit()
+            db.refresh(paper_acct)
+
+            risk_cfg = RiskConfiguration(
+                account_id=paper_acct.id,
+                daily_starting_equity=10000.0,
+            )
+            db.add(risk_cfg)
+            db.commit()
+    except Exception:
+        db.rollback()
+    finally:
+        db.close()
 
 def get_db():
     db = SessionLocal()

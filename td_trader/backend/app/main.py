@@ -3,7 +3,10 @@ Production ASGI server with CORS, WebSockets, background scanner tasks, and API 
 """
 
 import asyncio
+import logging
+import os
 from contextlib import asynccontextmanager
+from pydantic import ValidationError
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
@@ -116,6 +119,24 @@ middleware = [
     )
 ]
 
+logger = logging.getLogger("td_trader")
+
+
+async def validation_exception_handler(request, exc: ValidationError):
+    return JSONResponse(
+        {"detail": "Invalid request payload", "errors": exc.errors()},
+        status_code=422,
+    )
+
+
+async def unhandled_exception_handler(request, exc: Exception):
+    logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+    return JSONResponse(
+        {"detail": "Internal server error. Please retry shortly."},
+        status_code=500,
+    )
+
+
 @asynccontextmanager
 async def lifespan(app):
     init_db()
@@ -123,10 +144,15 @@ async def lifespan(app):
     asyncio.create_task(asyncio.to_thread(ai_market_scanner.scan_all_markets))
     yield
 
+
 app = Starlette(
-    debug=True,
+    debug=os.getenv("TD_DEBUG", "false").lower() == "true",
     routes=routes,
     middleware=middleware,
+    exception_handlers={
+        ValidationError: validation_exception_handler,
+        Exception: unhandled_exception_handler,
+    },
     lifespan=lifespan
 )
 

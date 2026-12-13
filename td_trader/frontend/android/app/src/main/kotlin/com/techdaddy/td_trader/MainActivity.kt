@@ -1,4 +1,4 @@
-package com.example.td_trader
+package com.techdaddy.td_trader
 
 import io.flutter.embedding.android.FlutterActivity
 

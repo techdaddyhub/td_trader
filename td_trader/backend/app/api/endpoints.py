@@ -163,7 +163,7 @@ async def trigger_scanner_refresh(request: Request):
         "status": "SCAN_COMPLETE",
         "total_opportunities": len(opps),
         "timestamp": datetime.utcnow().isoformat(),
-        "top_ranked": opps[:5] if opps else []
+        "top_ranked": [o.model_dump(mode="json") for o in opps[:5]] if opps else []
     })
 
 async def get_live_quotes(request: Request):
