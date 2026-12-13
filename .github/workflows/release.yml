@@ -44,6 +44,7 @@ jobs:
         run: |
           cp -r lib lib_backup
           cp pubspec.yaml pubspec.yaml.orig
+          rm -rf android
           flutter create --project-name td_trader --org com.techdaddy --platforms=android .
           rm -rf lib
           mv lib_backup lib
