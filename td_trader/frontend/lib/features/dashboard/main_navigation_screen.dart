@@ -169,25 +169,31 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     children: [
                       TechDaddyLogo(size: 46, showText: false),
                       SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'TECHDADDY',
-                            style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 16,
-                                letterSpacing: 1.5,
-                                color: AppColors.primaryCyan),
-                          ),
-                          Text(
-                            'TD TRADER v2.0.0',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                                color: Colors.white),
-                          ),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'TECHDADDY',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 15,
+                                  letterSpacing: 1.2,
+                                  color: AppColors.primaryCyan),
+                            ),
+                            Text(
+                              'TD TRADER v${AppConfig.appVersion}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                  color: Colors.white),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

@@ -73,23 +73,28 @@ class _VoiceAssistantScreenState extends State<VoiceAssistantScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             color: AppColors.surface,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Voice: ${voice.selectedPersonality.replaceAll("_", " ")}',
-                  style: const TextStyle(
-                      color: AppColors.primaryCyan,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Text(
+                    'Voice: ${voice.selectedPersonality.replaceAll("_", " ")}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: AppColors.primaryCyan,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.bold),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.speed,
-                        size: 16, color: AppColors.textSecondary),
+                        size: 15, color: AppColors.textSecondary),
                     const SizedBox(width: 4),
                     Text('${voice.speechSpeed.toStringAsFixed(1)}x',
                         style: const TextStyle(
-                            color: AppColors.textSecondary, fontSize: 13)),
+                            color: AppColors.textSecondary, fontSize: 12.5)),
                   ],
                 ),
               ],

@@ -127,14 +127,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const Row(
                     children: [
                       Icon(Icons.computer,
-                          color: AppColors.binanceGold, size: 24),
+                          color: AppColors.binanceGold, size: 22),
                       SizedBox(width: 8),
-                      Text(
-                        'Trading Server / PC Host IP',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
+                      Expanded(
+                        child: Text(
+                          'Trading Server / PC Host IP',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -349,22 +353,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 children: [
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    isDense: true,
                     initialValue: voice.selectedPersonality,
-                    decoration:
-                        const InputDecoration(labelText: 'Voice Personality'),
+                    dropdownColor: AppColors.surface,
+                    decoration: const InputDecoration(
+                      labelText: 'Voice Personality',
+                      isDense: true,
+                    ),
                     items: const [
                       DropdownMenuItem(
                           value: 'Aria_Fintech_Pro',
-                          child: Text('Aria (Female Fintech Lead)')),
+                          child: Text('Aria (Female Fintech Lead)',
+                              overflow: TextOverflow.ellipsis, maxLines: 1)),
                       DropdownMenuItem(
                           value: 'Sophia_Macro_Strategist',
-                          child: Text('Sophia (Global Macro)')),
+                          child: Text('Sophia (Global Macro)',
+                              overflow: TextOverflow.ellipsis, maxLines: 1)),
                       DropdownMenuItem(
                           value: 'Marcus_Quant_Lead',
-                          child: Text('Marcus (Male Quant Lead)')),
+                          child: Text('Marcus (Male Quant Lead)',
+                              overflow: TextOverflow.ellipsis, maxLines: 1)),
                       DropdownMenuItem(
                           value: 'Alexander_Institutional',
-                          child: Text('Alexander (Risk Arbiter)')),
+                          child: Text('Alexander (Risk Arbiter)',
+                              overflow: TextOverflow.ellipsis, maxLines: 1)),
                     ],
                     onChanged: (val) => voice.setPersonality(val!),
                   ),
@@ -500,28 +513,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: const TextStyle(
-                  color: AppColors.textSecondary, fontSize: 12)),
-          Row(
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration:
-                    BoxDecoration(shape: BoxShape.circle, color: statusColor),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                value,
-                style: TextStyle(
-                    color: statusColor,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12),
-              ),
-            ],
+          Expanded(
+            flex: 2,
+            child: Text(label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: AppColors.textSecondary, fontSize: 11.5)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration:
+                      BoxDecoration(shape: BoxShape.circle, color: statusColor),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: statusColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11.5),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

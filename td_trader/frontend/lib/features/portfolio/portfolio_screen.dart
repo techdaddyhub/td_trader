@@ -57,7 +57,11 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PORTFOLIO & RISK EXPOSURE'),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text('PORTFOLIO & RISK EXPOSURE'),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryCyan),
@@ -214,7 +218,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   Widget _buildSummaryCard(String title, String val, Color color) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
@@ -223,15 +227,25 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title,
-              style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(title,
+                maxLines: 1,
+                style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.bold)),
+          ),
           const SizedBox(height: 4),
-          Text(val,
-              style: TextStyle(
-                  color: color, fontWeight: FontWeight.bold, fontSize: 14)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(val,
+                maxLines: 1,
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.bold, fontSize: 13.5)),
+          ),
         ],
       ),
     );
@@ -242,10 +256,14 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(title,
-                style: const TextStyle(fontSize: 12, color: Colors.white)),
+            Expanded(
+              child: Text(title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: Colors.white)),
+            ),
+            const SizedBox(width: 8),
             Text('${(fraction * 100).toStringAsFixed(0)}%',
                 style: TextStyle(
                     fontSize: 12, color: color, fontWeight: FontWeight.bold)),

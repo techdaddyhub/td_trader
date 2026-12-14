@@ -101,17 +101,18 @@ class _MetaTraderBridgeScreenState extends State<MetaTraderBridgeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.bolt, color: AppColors.primaryCyan),
-                          SizedBox(width: 8),
-                          Text('LIVE EA BRIDGE STATUS',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 14)),
-                        ],
+                      const Icon(Icons.bolt,
+                          color: AppColors.primaryCyan, size: 20),
+                      const SizedBox(width: 6),
+                      const Expanded(
+                        child: Text('LIVE EA BRIDGE STATUS',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 13.5)),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
@@ -138,8 +139,8 @@ class _MetaTraderBridgeScreenState extends State<MetaTraderBridgeScreen> {
                             color: AppColors.bearishRed, fontSize: 12),
                       ),
                     ),
-                  _buildBridgeRow('Deriv Native WS API v3',
-                      'wss://ws.derivws.com (Token Auth)', true),
+                  _buildBridgeRow('Deriv Native API v1',
+                      'api.derivws.com (PAT/OTP)', true),
                   const SizedBox(height: 8),
                   _buildBridgeRow('MT4 / MT5 WebRequest Bridge',
                       '/api/v1/bridge/mt/heartbeat', !hasError),
@@ -256,10 +257,10 @@ class _MetaTraderBridgeScreenState extends State<MetaTraderBridgeScreen> {
             ),
             child: const Text(
               '• OPTION A — DERIV NATIVE API (No PC/MT5 Needed):\n'
-              '  1. Log in at app.deriv.com -> Settings -> API Token.\n'
-              '  2. Enable "Read" and "Trade" scopes and create your token.\n'
+              '  1. Log in at developers.deriv.com -> Personal Access Token (PAT) & App ID.\n'
+              '  2. Enable "trade" scope and copy your token and App ID.\n'
               '  3. In TD TRADER -> Connect Broker -> Choose "Deriv-API-Demo" or "Deriv-API-Live".\n'
-              '  4. Paste the token and click VERIFY DERIV TOKEN & AUTO-FILL.\n\n'
+              '  4. Paste both and tap VERIFY DERIV TOKEN & AUTO-FILL.\n\n'
               '• OPTION B — DERIV METATRADER 5 (DMT5 Synthetics / Financial):\n'
               '  1. Open Deriv MT5 on PC/VPS and attach TDTrader_Bridge_MT5.mq5.\n'
               '  2. Select preset "Deriv-MT5-Demo" (Deriv-Demo) or "Deriv-MT5-Live" (Deriv-Server).',
@@ -308,12 +309,22 @@ class _MetaTraderBridgeScreenState extends State<MetaTraderBridgeScreen> {
 
   Widget _buildBridgeRow(String name, String detail, bool isActive) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(name, style: const TextStyle(color: Colors.white, fontSize: 13)),
-        Text(detail,
-            style:
-                const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+        Expanded(
+          child: Text(name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 12)),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(detail,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  color: AppColors.textSecondary, fontSize: 11.5)),
+        ),
       ],
     );
   }

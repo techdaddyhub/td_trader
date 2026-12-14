@@ -182,13 +182,18 @@ class _RiskGuardianScreenState extends State<RiskGuardianScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text(
+                                    Expanded(
+                                      child: Text(
                                         'Account #${activeAcct.accountNumber} (${activeAcct.brokerName})',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
-                                            fontWeight: FontWeight.bold)),
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 8, vertical: 3),
@@ -200,8 +205,8 @@ class _RiskGuardianScreenState extends State<RiskGuardianScreen> {
                                       ),
                                       child: Text(
                                         activeAcct.isAutoTradingEnabled
-                                            ? 'AUTO TRADING ON'
-                                            : 'AUTO TRADING PAUSED',
+                                            ? 'AUTO ON'
+                                            : 'PAUSED',
                                         style: const TextStyle(
                                             color: Colors.black,
                                             fontWeight: FontWeight.bold,
@@ -240,7 +245,7 @@ class _RiskGuardianScreenState extends State<RiskGuardianScreen> {
 
   Widget _buildRiskCard(String title, String value, String subtitle) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
@@ -251,16 +256,25 @@ class _RiskGuardianScreenState extends State<RiskGuardianScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  color: AppColors.textSecondary, fontSize: 11)),
-          const SizedBox(height: 4),
-          Text(value,
-              style: const TextStyle(
-                  color: AppColors.primaryCyan,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16)),
+                  color: AppColors.textSecondary, fontSize: 10.5)),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value,
+                maxLines: 1,
+                style: const TextStyle(
+                    color: AppColors.primaryCyan,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15)),
+          ),
           const SizedBox(height: 2),
           Text(subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
         ],
       ),
@@ -268,18 +282,34 @@ class _RiskGuardianScreenState extends State<RiskGuardianScreen> {
   }
 
   Widget _buildMetric(String label, String val, {Color? color}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-        const SizedBox(height: 2),
-        Text(val,
-            style: TextStyle(
-                color: color ?? Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 14)),
-      ],
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(label,
+                  maxLines: 1,
+                  style: const TextStyle(
+                      color: AppColors.textMuted, fontSize: 10)),
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(val,
+                  maxLines: 1,
+                  style: TextStyle(
+                      color: color ?? Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12.5)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

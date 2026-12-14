@@ -349,7 +349,6 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
                     ),
                     const Divider(color: AppColors.border, height: 16),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         _buildMetricCol(
                             'Balance',
@@ -415,10 +414,14 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
                               foregroundColor: const Color(0xFF0B0E11),
                               padding: const EdgeInsets.symmetric(vertical: 13),
                             ),
-                            icon: const Icon(Icons.link, size: 18),
-                            label: const Text('CONNECT BROKER',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 12)),
+                            icon: const Icon(Icons.link, size: 16),
+                            label: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('CONNECT BROKER',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12)),
+                            ),
                             onPressed: () =>
                                 showConnectMetaTraderDialog(context),
                           ),
@@ -433,10 +436,14 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
                               padding: const EdgeInsets.symmetric(vertical: 13),
                             ),
                             icon:
-                                const Icon(Icons.play_circle_outline, size: 18),
-                            label: const Text('PAPER DEMO (\$10K)',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 12)),
+                                const Icon(Icons.play_circle_outline, size: 16),
+                            label: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('PAPER DEMO (\$10K)',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12)),
+                            ),
                             onPressed: _createInstantPaperAccount,
                           ),
                         ),
@@ -485,63 +492,76 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
                           }
                         }),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.binanceGold.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                              color:
-                                  AppColors.binanceGold.withValues(alpha: 0.4)),
-                        ),
-                        child: Text(
-                          activeAcct != null
-                              ? '${activeAcct.platform.replaceAll("_", " ")} ACTIVE'
-                              : 'NO ACCOUNT',
-                          style: const TextStyle(
-                              color: AppColors.binanceGold,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold),
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.binanceGold.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                                color: AppColors.binanceGold
+                                    .withValues(alpha: 0.4)),
+                          ),
+                          child: Text(
+                            activeAcct != null
+                                ? '${activeAcct.platform.replaceAll("_", " ")} ACTIVE'
+                                : 'NO ACCOUNT',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: AppColors.binanceGold,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const Divider(color: AppColors.border, height: 20),
+                  const Divider(color: AppColors.border, height: 18),
                   Row(
                     children: [
                       Expanded(
                         child: TextField(
                           controller: _lotsController,
+                          style: const TextStyle(fontSize: 12.5),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          decoration:
-                              const InputDecoration(labelText: 'Lots (Volume)'),
+                          decoration: const InputDecoration(
+                            labelText: 'Lots',
+                            isDense: true,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           controller: _slController,
+                          style: const TextStyle(fontSize: 12.5),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          decoration:
-                              const InputDecoration(labelText: 'Stop Loss'),
+                          decoration: const InputDecoration(
+                            labelText: 'Stop Loss',
+                            isDense: true,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           controller: _tpController,
+                          style: const TextStyle(fontSize: 12.5),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          decoration:
-                              const InputDecoration(labelText: 'Take Profit'),
+                          decoration: const InputDecoration(
+                            labelText: 'Take Profit',
+                            isDense: true,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -549,28 +569,34 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.bullishGreen,
                             foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: 13),
                           ),
                           onPressed:
                               _isExecuting ? null : () => _submitTrade('BUY'),
-                          child: const Text('BUY / LONG',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 14)),
+                          child: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('BUY / LONG',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w900, fontSize: 13.5)),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.bearishRed,
                             foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            padding: const EdgeInsets.symmetric(vertical: 13),
                           ),
                           onPressed:
                               _isExecuting ? null : () => _submitTrade('SELL'),
-                          child: const Text('SELL / SHORT',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.w900, fontSize: 14)),
+                          child: const FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('SELL / SHORT',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w900, fontSize: 13.5)),
+                          ),
                         ),
                       ),
                     ],
@@ -583,15 +609,18 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
 
           // 3. OPEN POSITIONS & AUDIT TABLE
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'OPEN POSITIONS & BROKER TICKETS',
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.binanceGold,
-                    letterSpacing: 0.8),
+              const Expanded(
+                child: Text(
+                  'OPEN POSITIONS & BROKER TICKETS',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.binanceGold,
+                      letterSpacing: 0.6),
+                ),
               ),
               IconButton(
                 icon: const Icon(Icons.refresh,
@@ -627,59 +656,87 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
             ...positions.map((pos) => Card(
                   color: AppColors.surface,
                   margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    leading: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: pos.direction == 'BUY'
-                            ? AppColors.bullishGreen.withValues(alpha: 0.15)
-                            : AppColors.bearishRed.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        pos.direction,
-                        style: TextStyle(
-                          color: pos.direction == 'BUY'
-                              ? AppColors.bullishGreen
-                              : AppColors.bearishRed,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                    title: Text(
-                        '${pos.instrument} - ${pos.lots.toStringAsFixed(2)} Lots',
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text(
-                        'Entry: ${pos.openPrice} | SL: ${pos.stopLoss} | TP: ${pos.takeProfit}'),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: const BorderSide(color: AppColors.border),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${pos.floatingPnl >= 0 ? "+" : ""}\$${pos.floatingPnl.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            color: pos.floatingPnl >= 0
-                                ? AppColors.bullishGreen
-                                : AppColors.bearishRed,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        OutlinedButton(
-                          onPressed: () =>
-                              _closeOpenPosition(pos.id, pos.instrument),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.bearishRed,
-                            side: const BorderSide(color: AppColors.bearishRed),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            minimumSize: const Size(0, 28),
-                          ),
-                          child: const Text('CLOSE',
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 7, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: pos.direction == 'BUY'
+                                    ? AppColors.bullishGreen
+                                        .withValues(alpha: 0.15)
+                                    : AppColors.bearishRed
+                                        .withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                pos.direction,
+                                style: TextStyle(
+                                  color: pos.direction == 'BUY'
+                                      ? AppColors.bullishGreen
+                                      : AppColors.bearishRed,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${pos.instrument} • ${pos.lots.toStringAsFixed(2)} Lots',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 13.5),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              '${pos.floatingPnl >= 0 ? "+" : ""}\$${pos.floatingPnl.toStringAsFixed(2)}',
                               style: TextStyle(
-                                  fontSize: 10, fontWeight: FontWeight.bold)),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13.5,
+                                color: pos.floatingPnl >= 0
+                                    ? AppColors.bullishGreen
+                                    : AppColors.bearishRed,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            OutlinedButton(
+                              onPressed: () =>
+                                  _closeOpenPosition(pos.id, pos.instrument),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.bearishRed,
+                                side: const BorderSide(
+                                    color: AppColors.bearishRed),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                minimumSize: const Size(0, 28),
+                              ),
+                              child: const Text('CLOSE',
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Entry: ${pos.openPrice}  •  SL: ${pos.stopLoss}  •  TP: ${pos.takeProfit}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: AppColors.textSecondary, fontSize: 11.5),
                         ),
                       ],
                     ),
@@ -691,16 +748,30 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
   }
 
   Widget _buildMetricCol(String label, String value, Color valColor) {
-    return Column(
-      children: [
-        Text(label,
-            style:
-                const TextStyle(color: AppColors.textSecondary, fontSize: 10)),
-        const SizedBox(height: 3),
-        Text(value,
-            style: TextStyle(
-                color: valColor, fontWeight: FontWeight.bold, fontSize: 12)),
-      ],
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(label,
+                  maxLines: 1,
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 10)),
+            ),
+            const SizedBox(height: 3),
+            Text(value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: valColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11.5)),
+          ],
+        ),
+      ),
     );
   }
 }

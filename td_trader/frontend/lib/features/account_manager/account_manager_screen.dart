@@ -225,11 +225,15 @@ class _AccountManagerScreenState extends State<AccountManagerScreen> {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
                             children: [
                               // Auto-trading toggle
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Switch(
                                     value: acct.isAutoTradingEnabled,

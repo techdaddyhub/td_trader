@@ -33,12 +33,12 @@ class TDTraderApp extends StatelessWidget {
       theme: AppTheme.darkTheme,
       builder: (context, child) {
         final mediaQuery = MediaQuery.of(context);
-        // Clamp text scaler to keep layout crisp, clean, and proportional on all displays
+        // Clamp text scaler strictly so text never overflows cards or boxes on any Android/iOS display
         return MediaQuery(
           data: mediaQuery.copyWith(
             textScaler: mediaQuery.textScaler.clamp(
               minScaleFactor: 0.85,
-              maxScaleFactor: 1.10,
+              maxScaleFactor: 1.0,
             ),
           ),
           child: child ?? const SizedBox.shrink(),

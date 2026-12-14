@@ -262,14 +262,30 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
+          Expanded(
+            child: Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
               style: TextStyle(
+                  fontSize: 12.5,
                   color: isBold ? Colors.white : AppColors.textSecondary,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
-          Text(value,
+                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
               style: TextStyle(
+                  fontSize: 12.5,
                   color: isBold ? AppColors.primaryCyan : Colors.white,
-                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal),
+            ),
+          ),
         ],
       ),
     );
@@ -281,7 +297,11 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('AI MULTI-MARKET SCANNER'),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text('AI MULTI-MARKET SCANNER'),
+        ),
         actions: [
           TextButton.icon(
             onPressed: _isSyncing ? null : _syncAndRescan,
@@ -342,44 +362,49 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
 
           // Timeframe Bar
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             color: AppColors.surfaceLight,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: AppConfig.timeframes.map((tf) {
-                    final isSelected = scanner.selectedTimeframe == tf;
-                    return GestureDetector(
-                      onTap: () => scanner.setTimeframe(tf),
-                      child: Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.primaryCyan
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          tf,
-                          style: TextStyle(
-                            color: isSelected
-                                ? Colors.black
-                                : AppColors.textSecondary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: AppConfig.timeframes.map((tf) {
+                        final isSelected = scanner.selectedTimeframe == tf;
+                        return GestureDetector(
+                          onTap: () => scanner.setTimeframe(tf),
+                          child: Container(
+                            margin: const EdgeInsets.only(right: 6),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 9, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.primaryCyan
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              tf,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? Colors.black
+                                    : AppColors.textSecondary,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 11.5,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                        );
+                      }).toList(),
+                    ),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 Text(
-                  '${scanner.opportunities.length} Setups Found',
+                  '${scanner.opportunities.length} Setups',
                   style: const TextStyle(
-                      color: AppColors.textSecondary, fontSize: 12),
+                      color: AppColors.textSecondary, fontSize: 11.5),
                 ),
               ],
             ),
@@ -460,80 +485,92 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
                               ),
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.all(16),
+                              padding: const EdgeInsets.all(14),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
                                     children: [
-                                      Row(
-                                        children: [
-                                          ScoreBadge(score: opp.score),
-                                          const SizedBox(width: 12),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  Text(
+                                      ScoreBadge(score: opp.score, size: 42),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  flex: 0,
+                                                  child: Text(
                                                     opp.instrument,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                     style: const TextStyle(
                                                         fontWeight:
                                                             FontWeight.bold,
-                                                        fontSize: 16),
+                                                        fontSize: 15),
                                                   ),
-                                                  const SizedBox(width: 8),
-                                                  Container(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                        horizontal: 6,
-                                                        vertical: 2),
-                                                    decoration: BoxDecoration(
-                                                      color: isBuy
-                                                          ? AppColors
-                                                              .bullishGreen
-                                                          : AppColors
-                                                              .bearishRed,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              4),
-                                                    ),
-                                                    child: Text(
-                                                      opp.direction,
-                                                      style: const TextStyle(
-                                                          color: Colors.black,
-                                                          fontWeight:
-                                                              FontWeight.bold,
-                                                          fontSize: 11),
-                                                    ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 6,
+                                                      vertical: 2),
+                                                  decoration: BoxDecoration(
+                                                    color: isBuy
+                                                        ? AppColors.bullishGreen
+                                                        : AppColors.bearishRed,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4),
                                                   ),
-                                                  const SizedBox(width: 6),
-                                                  Text(
+                                                  child: Text(
+                                                    opp.direction,
+                                                    style: const TextStyle(
+                                                        color: Colors.black,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        fontSize: 10.5),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Expanded(
+                                                  child: Text(
                                                     '${opp.timeframe} • ${opp.strategyName}',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
                                                     style: const TextStyle(
                                                         color: AppColors
                                                             .textSecondary,
-                                                        fontSize: 12),
+                                                        fontSize: 11.5),
                                                   ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                'Structure: ${opp.marketStructure}',
-                                                style: const TextStyle(
-                                                    color:
-                                                        AppColors.primaryCyan,
-                                                    fontSize: 12),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              'Structure: ${opp.marketStructure}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                  color: AppColors.primaryCyan,
+                                                  fontSize: 11.5),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                       IconButton(
+                                        padding: EdgeInsets.zero,
+                                        constraints: const BoxConstraints(
+                                            minWidth: 32, minHeight: 32),
                                         icon: const Icon(Icons.info_outline,
+                                            size: 20,
                                             color: AppColors.textSecondary),
                                         onPressed: () =>
                                             _showScoreBreakdownDialog(
@@ -543,10 +580,8 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
                                     ],
                                   ),
                                   const Divider(
-                                      color: AppColors.border, height: 20),
+                                      color: AppColors.border, height: 18),
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceAround,
                                     children: [
                                       _buildPricePill(
                                           'ENTRY', opp.entryPrice.toString()),
@@ -621,20 +656,33 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
   }
 
   Widget _buildPricePill(String title, String value, {Color? color}) {
-    return Column(
-      children: [
-        Text(title,
-            style: const TextStyle(
-                color: AppColors.textMuted,
-                fontSize: 10,
-                fontWeight: FontWeight.bold)),
-        const SizedBox(height: 2),
-        Text(value,
-            style: TextStyle(
-                color: color ?? Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 13)),
-      ],
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(title,
+                  maxLines: 1,
+                  style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value,
+                  maxLines: 1,
+                  style: TextStyle(
+                      color: color ?? Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12.5)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

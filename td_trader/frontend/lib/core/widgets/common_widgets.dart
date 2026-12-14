@@ -179,14 +179,19 @@ class EmergencyControlPanel extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: AppColors.bearishRed),
+              Icon(Icons.warning_amber_rounded,
+                  color: AppColors.bearishRed, size: 20),
               SizedBox(width: 8),
-              Text(
-                'SMART RISK GUARDIAN - EMERGENCY PANEL',
-                style: TextStyle(
-                    color: AppColors.bearishRed,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14),
+              Expanded(
+                child: Text(
+                  'SMART RISK GUARDIAN - EMERGENCY PANEL',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      color: AppColors.bearishRed,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13),
+                ),
               ),
             ],
           ),

@@ -111,13 +111,20 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('QUANTITATIVE STRATEGY LAB'),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text('QUANTITATIVE STRATEGY LAB'),
+        ),
         actions: [
           TextButton.icon(
-            icon: const Icon(Icons.compare_arrows, color: AppColors.goldAccent),
-            label: const Text('COMPARE STRATEGIES',
+            icon: const Icon(Icons.compare_arrows,
+                size: 16, color: AppColors.goldAccent),
+            label: const Text('COMPARE',
                 style: TextStyle(
-                    color: AppColors.goldAccent, fontWeight: FontWeight.bold)),
+                    color: AppColors.goldAccent,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11.5)),
             onPressed: _runComparison,
           ),
         ],
@@ -141,49 +148,71 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
                           fontSize: 13,
                           color: AppColors.textSecondary)),
                   const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    isExpanded: true,
+                    isDense: true,
+                    initialValue: _selectedStrategy,
+                    dropdownColor: AppColors.surface,
+                    decoration: const InputDecoration(
+                      labelText: 'Strategy',
+                      isDense: true,
+                    ),
+                    items: _strategies
+                        .map((s) => DropdownMenuItem(
+                            value: s,
+                            child: Text(s,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                style: const TextStyle(fontSize: 12.5))))
+                        .toList(),
+                    onChanged: (val) =>
+                        setState(() => _selectedStrategy = val!),
+                  ),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       Expanded(
+                        flex: 3,
                         child: DropdownButtonFormField<String>(
-                          initialValue: _selectedStrategy,
-                          decoration:
-                              const InputDecoration(labelText: 'Strategy'),
-                          items: _strategies
-                              .map((s) => DropdownMenuItem(
-                                  value: s,
-                                  child: Text(s,
-                                      style: const TextStyle(fontSize: 13))))
-                              .toList(),
-                          onChanged: (val) =>
-                              setState(() => _selectedStrategy = val!),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          isDense: true,
                           initialValue: _selectedInstrument,
-                          decoration:
-                              const InputDecoration(labelText: 'Instrument'),
+                          dropdownColor: AppColors.surface,
+                          decoration: const InputDecoration(
+                            labelText: 'Instrument',
+                            isDense: true,
+                          ),
                           items: _instruments
                               .map((i) => DropdownMenuItem(
                                   value: i,
                                   child: Text(i,
-                                      style: const TextStyle(fontSize: 13))))
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                      style: const TextStyle(fontSize: 12.5))))
                               .toList(),
                           onChanged: (val) =>
                               setState(() => _selectedInstrument = val!),
                         ),
                       ),
                       const SizedBox(width: 10),
-                      SizedBox(
-                        width: 90,
+                      Expanded(
+                        flex: 2,
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          isDense: true,
                           initialValue: _selectedTimeframe,
-                          decoration:
-                              const InputDecoration(labelText: 'Timeframe'),
+                          dropdownColor: AppColors.surface,
+                          decoration: const InputDecoration(
+                            labelText: 'Timeframe',
+                            isDense: true,
+                          ),
                           items: ['M15', 'H1', 'H4', 'D1']
-                              .map((t) =>
-                                  DropdownMenuItem(value: t, child: Text(t)))
+                              .map((t) => DropdownMenuItem(
+                                  value: t,
+                                  child: Text(t,
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                      style: const TextStyle(fontSize: 12.5))))
                               .toList(),
                           onChanged: (val) =>
                               setState(() => _selectedTimeframe = val!),
@@ -195,22 +224,33 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Risk Per Trade: ${_riskPct.toStringAsFixed(1)}%',
-                          style:
-                              const TextStyle(color: AppColors.textSecondary)),
-                      Text(
-                          'Initial Capital: \$${_initialBalance.toStringAsFixed(0)}',
-                          style:
-                              const TextStyle(color: AppColors.textSecondary)),
+                      Expanded(
+                        child: Text(
+                            'Risk Per Trade: ${_riskPct.toStringAsFixed(1)}%',
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: AppColors.textSecondary, fontSize: 12)),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                            'Capital: \$${_initialBalance.toStringAsFixed(0)}',
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: const TextStyle(
+                                color: AppColors.textSecondary, fontSize: 12)),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      icon: const Icon(Icons.play_arrow),
-                      label: const Text(
-                          'RUN QUANTITATIVE BACKTEST (WITH WALK-FORWARD)'),
+                      icon: const Icon(Icons.play_arrow, size: 18),
+                      label: const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('RUN BACKTEST (WALK-FORWARD)'),
+                      ),
                       onPressed: _isLoading ? null : _runBacktest,
                     ),
                   ),
@@ -335,7 +375,7 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
 
   Widget _buildStatCard(String title, String val, Color valColor) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(10),
@@ -346,11 +386,18 @@ class _StrategyBacktesterScreenState extends State<StrategyBacktesterScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(title,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-          const SizedBox(height: 4),
-          Text(val,
-              style: TextStyle(
-                  color: valColor, fontWeight: FontWeight.bold, fontSize: 16)),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+          const SizedBox(height: 3),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(val,
+                maxLines: 1,
+                style: TextStyle(
+                    color: valColor, fontWeight: FontWeight.bold, fontSize: 15)),
+          ),
         ],
       ),
     );

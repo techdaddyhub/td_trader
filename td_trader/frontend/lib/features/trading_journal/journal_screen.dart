@@ -120,38 +120,36 @@ class _TradingJournalScreenState extends State<TradingJournalScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 6, vertical: 2),
-                                          decoration: BoxDecoration(
-                                            color: isWin
-                                                ? AppColors.bullishGreen
-                                                : AppColors.bearishRed,
-                                            borderRadius:
-                                                BorderRadius.circular(4),
-                                          ),
-                                          child: Text(
-                                            e['direction'] ?? 'BUY',
-                                            style: const TextStyle(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 11),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          '${e['instrument']} (${e['lots']} lots)',
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 15),
-                                        ),
-                                      ],
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: isWin
+                                            ? AppColors.bullishGreen
+                                            : AppColors.bearishRed,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Text(
+                                        e['direction'] ?? 'BUY',
+                                        style: const TextStyle(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 10.5),
+                                      ),
                                     ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        '${e['instrument']} (${e['lots']} lots)',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
                                     Text(
                                       '\$${pnl.toStringAsFixed(2)} (${e['pnl_pct'] ?? 0}%)',
                                       style: TextStyle(
@@ -159,27 +157,30 @@ class _TradingJournalScreenState extends State<TradingJournalScreen> {
                                             ? AppColors.bullishGreen
                                             : AppColors.bearishRed,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 16,
+                                        fontSize: 13.5,
                                       ),
                                     ),
                                   ],
                                 ),
                                 const Divider(
-                                    color: AppColors.border, height: 20),
+                                    color: AppColors.border, height: 18),
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
                                   children: [
+                                    Expanded(
+                                      child: Text(
+                                          'Entry: ${e['entry_price']} • Exit: ${e['exit_price']}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                              color: AppColors.textSecondary,
+                                              fontSize: 11.5)),
+                                    ),
+                                    const SizedBox(width: 8),
                                     Text(
-                                        'Entry: ${e['entry_price']} • Exit: ${e['exit_price']}',
-                                        style: const TextStyle(
-                                            color: AppColors.textSecondary,
-                                            fontSize: 12)),
-                                    Text(
-                                        'Duration: ${e['holding_time_minutes']} min',
+                                        '${e['holding_time_minutes']} min',
                                         style: const TextStyle(
                                             color: AppColors.textMuted,
-                                            fontSize: 12)),
+                                            fontSize: 11.5)),
                                   ],
                                 ),
                                 const SizedBox(height: 10),

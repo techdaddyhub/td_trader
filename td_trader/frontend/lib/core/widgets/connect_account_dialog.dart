@@ -119,10 +119,16 @@ void showConnectMetaTraderDialog(BuildContext context) {
         final isDerivApi = platform.startsWith('DERIV_API');
         final isLive = platform.contains('LIVE');
 
+        final screenWidth = MediaQuery.of(context).size.width;
+        final dialogWidth = (screenWidth - 48).clamp(260.0, 440.0);
+
         return AlertDialog(
           backgroundColor: AppColors.surface,
           insetPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          titlePadding: const EdgeInsets.fromLTRB(16, 14, 12, 8),
+          contentPadding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
             side: BorderSide(
@@ -170,12 +176,13 @@ void showConnectMetaTraderDialog(BuildContext context) {
               ),
             ],
           ),
-          content: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 460,
-              maxHeight: MediaQuery.of(context).size.height * 0.72,
-            ),
-            child: SingleChildScrollView(
+          content: SizedBox(
+            width: dialogWidth,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.72,
+              ),
+              child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,11 +197,87 @@ void showConnectMetaTraderDialog(BuildContext context) {
                   DropdownButtonFormField<String>(
                     key: ValueKey('platform_$platform'),
                     isExpanded: true,
+                    isDense: true,
                     menuMaxHeight: 280,
                     initialValue: platform,
+                    style: const TextStyle(
+                        fontSize: 12.5, color: AppColors.textPrimary),
                     decoration: const InputDecoration(
-                        labelText: 'Platform & Environment'),
+                      labelText: 'Platform & Environment',
+                      isDense: true,
+                    ),
                     dropdownColor: AppColors.surface,
+                    selectedItemBuilder: (context) => const [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('🟢 Deriv Native API - DEMO',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                                color: AppColors.bullishGreen, fontSize: 12.5)),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('⚡ Deriv Native API - LIVE',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                                color: AppColors.binanceGold,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5)),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('⚡ MetaTrader 5 (MT5) - LIVE',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                                color: AppColors.binanceGold,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5)),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('🟢 MetaTrader 5 (MT5) - DEMO',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                                color: AppColors.bullishGreen, fontSize: 12.5)),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('⚡ MetaTrader 4 (MT4) - LIVE',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                                color: AppColors.binanceGold,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5)),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('🟢 MetaTrader 4 (MT4) - DEMO',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                                color: AppColors.bullishGreen, fontSize: 12.5)),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text('🛡️ TD Risk-Free Paper (\$10K)',
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            softWrap: false,
+                            style:
+                                TextStyle(color: Colors.white, fontSize: 12.5)),
+                      ),
+                    ],
                     items: const [
                       DropdownMenuItem(
                         value: 'DERIV_API_DEMO',
@@ -202,7 +285,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                             style: TextStyle(
-                                color: AppColors.bullishGreen, fontSize: 13)),
+                                color: AppColors.bullishGreen, fontSize: 12.5)),
                       ),
                       DropdownMenuItem(
                         value: 'DERIV_API_LIVE',
@@ -212,7 +295,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                             style: TextStyle(
                                 color: AppColors.binanceGold,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 13)),
+                                fontSize: 12.5)),
                       ),
                       DropdownMenuItem(
                         value: 'MT5_LIVE',
@@ -222,7 +305,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                             style: TextStyle(
                                 color: AppColors.binanceGold,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 13)),
+                                fontSize: 12.5)),
                       ),
                       DropdownMenuItem(
                         value: 'MT5_DEMO',
@@ -230,7 +313,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                             style: TextStyle(
-                                color: AppColors.bullishGreen, fontSize: 13)),
+                                color: AppColors.bullishGreen, fontSize: 12.5)),
                       ),
                       DropdownMenuItem(
                         value: 'MT4_LIVE',
@@ -240,7 +323,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                             style: TextStyle(
                                 color: AppColors.binanceGold,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 13)),
+                                fontSize: 12.5)),
                       ),
                       DropdownMenuItem(
                         value: 'MT4_DEMO',
@@ -248,7 +331,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                             style: TextStyle(
-                                color: AppColors.bullishGreen, fontSize: 13)),
+                                color: AppColors.bullishGreen, fontSize: 12.5)),
                       ),
                       DropdownMenuItem(
                         value: 'PAPER_TRADING',
@@ -256,7 +339,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                             style:
-                                TextStyle(color: Colors.white, fontSize: 13)),
+                                TextStyle(color: Colors.white, fontSize: 12.5)),
                       ),
                     ],
                     onChanged: (val) {
@@ -283,11 +366,28 @@ void showConnectMetaTraderDialog(BuildContext context) {
                   DropdownButtonFormField<String>(
                     key: ValueKey('preset_$selectedPreset'),
                     isExpanded: true,
+                    isDense: true,
                     menuMaxHeight: 280,
                     initialValue: selectedPreset,
+                    style: const TextStyle(
+                        fontSize: 12.5, color: AppColors.textPrimary),
                     decoration: const InputDecoration(
-                        labelText: 'Quick Broker Presets'),
+                      labelText: 'Quick Broker Presets',
+                      isDense: true,
+                    ),
                     dropdownColor: AppColors.surface,
+                    selectedItemBuilder: (context) => brokerPresets.keys
+                        .map((k) => Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                k,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: const TextStyle(fontSize: 12.5),
+                              ),
+                            ))
+                        .toList(),
                     items: brokerPresets.keys
                         .map((k) => DropdownMenuItem(
                               value: k,
@@ -295,7 +395,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                                 k,
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
-                                style: const TextStyle(fontSize: 13),
+                                style: const TextStyle(fontSize: 12.5),
                               ),
                             ))
                         .toList(),
@@ -555,10 +655,14 @@ void showConnectMetaTraderDialog(BuildContext context) {
                       Expanded(
                         child: TextField(
                           controller: balanceController,
+                          style: const TextStyle(fontSize: 12.5),
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           decoration: const InputDecoration(
-                              labelText: 'Balance / Equity', prefixText: '\$ '),
+                            labelText: 'Balance',
+                            prefixText: '\$ ',
+                            isDense: true,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -566,16 +670,23 @@ void showConnectMetaTraderDialog(BuildContext context) {
                         child: DropdownButtonFormField<String>(
                           key: ValueKey('currency_$currency'),
                           isExpanded: true,
+                          isDense: true,
                           menuMaxHeight: 240,
                           initialValue: currency,
-                          decoration:
-                              const InputDecoration(labelText: 'Currency'),
+                          style: const TextStyle(
+                              fontSize: 12.5, color: AppColors.textPrimary),
+                          decoration: const InputDecoration(
+                            labelText: 'Currency',
+                            isDense: true,
+                          ),
                           dropdownColor: AppColors.surface,
                           items: ['USD', 'EUR', 'GBP', 'AUD', 'CAD', 'JPY']
                               .map((c) => DropdownMenuItem(
                                   value: c,
                                   child: Text(c,
-                                      style: const TextStyle(fontSize: 13))))
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                      style: const TextStyle(fontSize: 12.5))))
                               .toList(),
                           onChanged: (val) =>
                               setDialogState(() => currency = val!),
@@ -602,12 +713,15 @@ void showConnectMetaTraderDialog(BuildContext context) {
                               Icon(Icons.warning_amber,
                                   color: AppColors.binanceGold, size: 20),
                               SizedBox(width: 8),
-                              Text(
-                                'LIVE CAPITAL WARNING',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.binanceGold,
-                                    fontSize: 12),
+                              Expanded(
+                                child: Text(
+                                  'LIVE CAPITAL WARNING',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.binanceGold,
+                                      fontSize: 12),
+                                ),
                               ),
                             ],
                           ),
@@ -647,6 +761,7 @@ void showConnectMetaTraderDialog(BuildContext context) {
                   ],
                 ],
               ),
+            ),
             ),
           ),
           actions: [
@@ -751,12 +866,15 @@ void showConnectMetaTraderDialog(BuildContext context) {
                     },
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  isLive ? 'CONNECT LIVE ACCOUNT' : 'CONNECT DEMO ACCOUNT',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.5,
-                      fontSize: 13),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    isLive ? 'CONNECT LIVE ACCOUNT' : 'CONNECT DEMO ACCOUNT',
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.4,
+                        fontSize: 12.5),
+                  ),
                 ),
               ),
             ),
