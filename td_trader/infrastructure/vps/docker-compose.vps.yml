@@ -1,0 +1,275 @@
+# TD TRADER v3.0.0 — Universal Multi-Exchange Hybrid AI Platform
+# Production VPS Deployment Stack (Ubuntu 24.04 LTS | 4 vCPU | 16 GB RAM | 200 GB NVMe)
+# Copyright (c) 2026 TechDaddy. All rights reserved.
+#
+# Strict CPU & RAM resource limits guarantee that Backtesting and AI Analysis
+# NEVER starve live Risk Guardian or Execution Engine containers.
+
+services:
+  # ------------------------------------------
+  # REVERSE PROXY & AUTOMATIC TLS (CADDY)
+  # ------------------------------------------
+  caddy:
+    image: caddy:2-alpine
+    container_name: td_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api-gateway
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256M
+
+  # ------------------------------------------
+  # DATA LAYER: POSTGRESQL 16 + REDIS 7
+  # ------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: td_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-td_trader}
+      POSTGRES_USER: ${POSTGRES_USER:-td_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_prod}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../database/schema_universal.sql:/docker-entrypoint-initdb.d/01_schema_universal.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-td_admin} -d ${POSTGRES_DB:-td_trader}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 2560M
+
+  redis:
+    image: redis:7-alpine
+    container_name: td_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "768mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - redis_data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 1024M
+
+  # ------------------------------------------
+  # CORE PLATFORM MICROSERVICES (ISOLATED CONTAINERS)
+  # ------------------------------------------
+  api-gateway:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_api_gateway
+    restart: unless-stopped
+    environment: &common_env
+      TD_SERVICE_ROLE: api-gateway
+      DATABASE_URL: postgresql://${POSTGRES_USER:-td_admin}:${POSTGRES_PASSWORD:-change_me_in_prod}@postgres:5432/${POSTGRES_DB:-td_trader}
+      REDIS_URL: redis://redis:6379/0
+      TD_SECRET_KEY: ${TD_SECRET_KEY:-replace_with_64_char_secret}
+      TD_CRED_ENCRYPT_KEY: ${TD_CRED_ENCRYPT_KEY:-replace_with_aes256_master_key}
+      TD_EXTERNAL_AI_PROVIDER: ${TD_EXTERNAL_AI_PROVIDER:-gemini}
+      TD_EXTERNAL_AI_DAILY_BUDGET_USD: ${TD_EXTERNAL_AI_DAILY_BUDGET_USD:-5.0}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 1536M
+
+  exchange-manager:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_exchange_manager
+    restart: unless-stopped
+    environment:
+      <<: *common_env
+      TD_SERVICE_ROLE: exchange-manager
+    command: ["python3", "-m", "uvicorn", "td_trader.backend.app.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.35"
+          memory: 1024M
+
+  market-data-engine:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_market_data_engine
+    restart: unless-stopped
+    environment:
+      <<: *common_env
+      TD_SERVICE_ROLE: market-data-engine
+    command: ["python3", "-m", "uvicorn", "td_trader.backend.app.main:app", "--host", "0.0.0.0", "--port", "8002"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.35"
+          memory: 1024M
+
+  ai-scanner:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_ai_scanner
+    restart: unless-stopped
+    environment:
+      <<: *common_env
+      TD_SERVICE_ROLE: ai-scanner
+    command: ["python3", "-m", "uvicorn", "td_trader.backend.app.main:app", "--host", "0.0.0.0", "--port", "8003"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.40"
+          memory: 1536M
+
+  risk-guardian:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_risk_guardian
+    restart: unless-stopped
+    environment:
+      <<: *common_env
+      TD_SERVICE_ROLE: risk-guardian
+    command: ["python3", "-m", "uvicorn", "td_trader.backend.app.main:app", "--host", "0.0.0.0", "--port", "8004"]
+    deploy:
+      resources:
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+        limits:
+          cpus: "0.40"
+          memory: 1024M
+
+  execution-engine:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_execution_engine
+    restart: unless-stopped
+    environment:
+      <<: *common_env
+      TD_SERVICE_ROLE: execution-engine
+    command: ["python3", "-m", "uvicorn", "td_trader.backend.app.main:app", "--host", "0.0.0.0", "--port", "8005"]
+    deploy:
+      resources:
+        reservations:
+          cpus: "0.35"
+          memory: 768M
+        limits:
+          cpus: "0.50"
+          memory: 1536M
+
+  portfolio-manager:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_portfolio_manager
+    restart: unless-stopped
+    environment:
+      <<: *common_env
+      TD_SERVICE_ROLE: portfolio-manager
+    command: ["python3", "-m", "uvicorn", "td_trader.backend.app.main:app", "--host", "0.0.0.0", "--port", "8006"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 768M
+
+  backtesting-engine:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_backtesting_engine
+    restart: unless-stopped
+    environment:
+      <<: *common_env
+      TD_SERVICE_ROLE: backtesting-engine
+    command: ["python3", "-m", "uvicorn", "td_trader.backend.app.main:app", "--host", "0.0.0.0", "--port", "8007"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 1536M
+
+  notification-service:
+    build:
+      context: ../../..
+      dockerfile: Dockerfile
+    container_name: td_notification_service
+    restart: unless-stopped
+    environment:
+      <<: *common_env
+      TD_SERVICE_ROLE: notification-service
+    command: ["python3", "-m", "uvicorn", "td_trader.backend.app.main:app", "--host", "0.0.0.0", "--port", "8008"]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.15"
+          memory: 384M
+
+  # ------------------------------------------
+  # MONITORING STACK: PROMETHEUS + GRAFANA
+  # ------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: td_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 512M
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: td_grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-change_me_grafana}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+    deploy:
+      resources:
+        limits:
+          cpus: "0.20"
+          memory: 512M
+
+volumes:
+  pg_data:
+  redis_data:
+  prom_data:
+  grafana_data:
+  caddy_data:
+  caddy_config:

@@ -25,11 +25,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r td_trader/requirements.txt
 
-      - name: Execute Master Unit & Integration Tests
+      - name: Execute Master & Universal Platform Certification Tests
         env:
           PYTHONPATH: .
         run: |
-          python -m unittest td_trader/infrastructure/tests/test_master_suite.py
+          python -m unittest td_trader/infrastructure/tests/test_master_suite.py td_trader/infrastructure/tests/test_universal_platform.py
 
   frontend-check:
     name: Flutter Frontend Static Analysis

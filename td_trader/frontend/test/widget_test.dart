@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:td_trader/main.dart';
 import 'package:td_trader/core/providers/app_state_providers.dart';
 import 'package:td_trader/core/widgets/connect_account_dialog.dart';
+import 'package:td_trader/features/exchanges/universal_exchange_hub_screen.dart';
 
 void main() {
   testWidgets('TD TRADER renders cleanly without overflow on narrow mobile (360x780)',
@@ -42,6 +43,23 @@ void main() {
     final BuildContext ctx = tester.element(find.byType(Scaffold).first);
     showConnectMetaTraderDialog(ctx);
     await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('UniversalExchangeHubScreen renders cleanly on 360x780 mobile',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: UniversalExchangeHubScreen(),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('UNIVERSAL MULTI-EXCHANGE HUB'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

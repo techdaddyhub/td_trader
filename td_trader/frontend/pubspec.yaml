@@ -1,7 +1,7 @@
 name: td_trader
 description: "TD TRADER - Advanced AI Trading Ecosystem. Trade Smarter. Think Faster. Let AI Explain. Owned and Developed by TechDaddy."
 publish_to: "none"
-version: 2.1.1+3
+version: 3.0.0+4
 
 environment:
   sdk: ">=3.0.0 <4.0.0"

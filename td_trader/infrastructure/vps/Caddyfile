@@ -1,0 +1,8 @@
+# TD TRADER v3.0.0 — Caddy Reverse Proxy & Automatic HTTPS
+{
+    email admin@tdtrader.io
+}
+
+:80 {
+    reverse_proxy api-gateway:8000
+}

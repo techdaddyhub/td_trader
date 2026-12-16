@@ -176,8 +176,7 @@ class _TradingJournalScreenState extends State<TradingJournalScreen> {
                                               fontSize: 11.5)),
                                     ),
                                     const SizedBox(width: 8),
-                                    Text(
-                                        '${e['holding_time_minutes']} min',
+                                    Text('${e['holding_time_minutes']} min',
                                         style: const TextStyle(
                                             color: AppColors.textMuted,
                                             fontSize: 11.5)),

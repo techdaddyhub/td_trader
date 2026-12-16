@@ -16,6 +16,7 @@ import '../portfolio/portfolio_screen.dart';
 import '../trading_journal/journal_screen.dart';
 import '../settings/settings_screen.dart';
 import '../authentication/auth_screen.dart';
+import '../exchanges/universal_exchange_hub_screen.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -262,6 +263,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               },
             ),
             const Divider(color: AppColors.border),
+            ListTile(
+              leading:
+                  const Icon(Icons.hub, color: AppColors.binanceGold),
+              title: const Text('Universal Multi-Exchange Hub'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const UniversalExchangeHubScreen()));
+              },
+            ),
             ListTile(
               leading:
                   const Icon(Icons.account_balance_wallet, color: Colors.white),

@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: "td_trader_services"
+    static_configs:
+      - targets:
+          - "api-gateway:8000"
+          - "exchange-manager:8001"
+          - "market-data-engine:8002"
+          - "ai-scanner:8003"
+          - "risk-guardian:8004"
+          - "execution-engine:8005"
+          - "portfolio-manager:8006"
+          - "backtesting-engine:8007"
+          - "notification-service:8008"

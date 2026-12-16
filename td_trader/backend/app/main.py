@@ -15,6 +15,8 @@ from starlette.responses import JSONResponse
 
 from td_trader.backend.app.core.config import settings
 from td_trader.backend.app.models.entities import init_db
+from td_trader.backend.app.models.universal_schema import init_universal_db
+from td_trader.backend.app.api.universal_endpoints import build_universal_routes
 from td_trader.ai_engine.market_scanner.scanner import ai_market_scanner
 from td_trader.backend.app.api.endpoints import (
     register_user, login_user, get_current_user_profile,
@@ -39,11 +41,12 @@ async def root_status(request):
         "copyright": settings.COPYRIGHT,
         "status": "OPERATIONAL",
         "core_modules": [
-            "1. AI Multi-Market Scanner",
-            "2. TD AI Voice - Personal Trading Analyst",
-            "3. Smart Risk Guardian",
-            "4. AI Strategy Backtester",
-            "5. Multi-Account Manager"
+            "1. Universal Multi-Exchange Integration Engine & SDK",
+            "2. AI Multi-Market Scanner & Hybrid Local/External AI",
+            "3. Independent Risk Guardian & Global Emergency Shutdown",
+            "4. Venue-Independent Idempotent Execution Engine",
+            "5. Isolated Multi-Exchange Backtester & Paper Trading",
+            "6. Unified Multi-Currency Portfolio & Account Manager"
         ],
         "endpoints": {
             "api_prefix": settings.API_PREFIX,
@@ -106,7 +109,9 @@ routes = [
     Route(f"{settings.API_PREFIX}/bridge/status", mt_bridge_status_handler, methods=["GET"]),
 
     # WebSocket Real-Time Event Bus
-    WebSocketRoute("/ws", websocket_endpoint)
+    WebSocketRoute("/ws", websocket_endpoint),
+    # Universal Multi-Exchange Hybrid AI Platform Endpoints (v3.0.0)
+    *build_universal_routes(settings.API_PREFIX),
 ]
 
 middleware = [
@@ -140,6 +145,7 @@ async def unhandled_exception_handler(request, exc: Exception):
 @asynccontextmanager
 async def lifespan(app):
     init_db()
+    init_universal_db()
     # Pre-warm scanner
     asyncio.create_task(asyncio.to_thread(ai_market_scanner.scan_all_markets))
     yield

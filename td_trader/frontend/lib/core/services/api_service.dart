@@ -382,6 +382,78 @@ class ApiService {
     throw Exception(_extractDetail(response, 'Failed to load trading journal'));
   }
 
+  // --- Universal Multi-Exchange Hybrid AI Endpoints (v3.0.0) ---
+  Future<Map<String, dynamic>> getUniversalDashboard({
+    String reportingCurrency = 'USD',
+    String? exchange,
+    String? assetClass,
+  }) async {
+    final params = <String, String>{'reporting_currency': reportingCurrency};
+    if (exchange != null && exchange.isNotEmpty) params['exchange'] = exchange;
+    if (assetClass != null && assetClass.isNotEmpty && assetClass != 'ALL') {
+      params['asset_class'] = assetClass;
+    }
+    final uri = Uri.parse(
+            '${AppConfig.baseUrl}${AppConfig.apiPrefix}/universal/dashboard')
+        .replace(queryParameters: params);
+    final response = await http.get(uri, headers: _headers).timeout(_timeout);
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception(
+        _extractDetail(response, 'Failed to load universal dashboard'));
+  }
+
+  Future<Map<String, dynamic>> getUniversalConnectors(
+      {String? assetClass}) async {
+    final params = <String, String>{};
+    if (assetClass != null && assetClass.isNotEmpty && assetClass != 'ALL') {
+      params['asset_class'] = assetClass;
+    }
+    final uri = Uri.parse(
+            '${AppConfig.baseUrl}${AppConfig.apiPrefix}/universal/connectors')
+        .replace(queryParameters: params.isEmpty ? null : params);
+    final response = await http.get(uri, headers: _headers).timeout(_timeout);
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception(
+        _extractDetail(response, 'Failed to load exchange connectors'));
+  }
+
+  Future<Map<String, dynamic>> toggleGlobalEmergencyShutdown(
+      bool enabled, String reason) async {
+    final response = await http
+        .post(
+          Uri.parse(
+              '${AppConfig.baseUrl}${AppConfig.apiPrefix}/universal/risk/global-shutdown'),
+          headers: _headers,
+          body: jsonEncode({'enabled': enabled, 'reason': reason}),
+        )
+        .timeout(_timeout);
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception(
+        _extractDetail(response, 'Failed to update global shutdown'));
+  }
+
+  Future<Map<String, dynamic>> certifyAllConnectors() async {
+    final response = await http
+        .post(
+          Uri.parse(
+              '${AppConfig.baseUrl}${AppConfig.apiPrefix}/universal/connectors/certify'),
+          headers: _headers,
+          body: jsonEncode({}),
+        )
+        .timeout(const Duration(seconds: 25));
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception(
+        _extractDetail(response, 'Connector certification failed'));
+  }
+
   Future<Map<String, dynamic>> checkHealth([String? customUrl]) async {
     var target = (customUrl ?? AppConfig.baseUrl).trim();
     if (!target.startsWith('http://') && !target.startsWith('https://')) {

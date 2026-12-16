@@ -4,7 +4,7 @@ import 'config_storage_stub.dart' if (dart.library.io) 'config_storage_io.dart'
 
 class AppConfig {
   static const String appName = 'TD TRADER';
-  static const String appVersion = '2.1.1';
+  static const String appVersion = '3.0.0';
   static const String tagline = 'Trade Smarter. Think Faster. Let AI Explain.';
   static const String owner = 'TechDaddy';
   static const String copyright =
