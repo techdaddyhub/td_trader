@@ -454,6 +454,49 @@ class ApiService {
         _extractDetail(response, 'Connector certification failed'));
   }
 
+  // --- Smart Auto-Pilot Autonomous Trading & Capital Shield (v3.1.0) ---
+  Future<Map<String, dynamic>> getAutopilotStatus() async {
+    final response = await http
+        .get(
+          Uri.parse('${AppConfig.baseUrl}${AppConfig.apiPrefix}/autopilot/status'),
+          headers: _headers,
+        )
+        .timeout(_timeout);
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception(_extractDetail(response, 'Failed to fetch Auto-Pilot status'));
+  }
+
+  Future<Map<String, dynamic>> updateAutopilotConfig(
+      Map<String, dynamic> payload) async {
+    final response = await http
+        .put(
+          Uri.parse('${AppConfig.baseUrl}${AppConfig.apiPrefix}/autopilot/config'),
+          headers: _headers,
+          body: jsonEncode(payload),
+        )
+        .timeout(_timeout);
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception(_extractDetail(response, 'Failed to update Auto-Pilot config'));
+  }
+
+  Future<Map<String, dynamic>> runAutopilotCycle() async {
+    final response = await http
+        .post(
+          Uri.parse('${AppConfig.baseUrl}${AppConfig.apiPrefix}/autopilot/run-cycle'),
+          headers: _headers,
+          body: jsonEncode({'sync_public_prices': true}),
+        )
+        .timeout(const Duration(seconds: 25));
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    }
+    throw Exception(_extractDetail(response, 'Auto-Pilot cycle failed'));
+  }
+
   Future<Map<String, dynamic>> checkHealth([String? customUrl]) async {
     var target = (customUrl ?? AppConfig.baseUrl).trim();
     if (!target.startsWith('http://') && !target.startsWith('https://')) {

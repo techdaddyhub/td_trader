@@ -10,6 +10,7 @@ class ScannerProvider extends ChangeNotifier {
   String _selectedCategory = 'ALL';
   String _selectedTimeframe = 'H1';
   double _minScore = 60.0;
+  DateTime? _lastUpdatedAt;
 
   List<SignalModel> get opportunities => _opportunities;
   bool get isLoading => _isLoading;
@@ -17,22 +18,31 @@ class ScannerProvider extends ChangeNotifier {
   String get selectedCategory => _selectedCategory;
   String get selectedTimeframe => _selectedTimeframe;
   double get minScore => _minScore;
+  DateTime? get lastUpdatedAt => _lastUpdatedAt;
 
-  Future<void> fetchOpportunities() async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+  Future<void> fetchOpportunities({bool silent = false}) async {
+    if (!silent) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
     try {
       _opportunities = await apiService.getOpportunities(
         category: _selectedCategory,
         timeframe: _selectedTimeframe,
         minScore: _minScore,
       );
+      _errorMessage = null;
+      _lastUpdatedAt = DateTime.now();
     } catch (e) {
-      _errorMessage = ApiService.formatUserFriendlyError(e);
+      if (!silent) {
+        _errorMessage = ApiService.formatUserFriendlyError(e);
+      }
       debugPrint('Error fetching opportunities: $e');
     } finally {
-      _isLoading = false;
+      if (!silent) {
+        _isLoading = false;
+      }
       notifyListeners();
     }
   }
@@ -167,13 +177,16 @@ class AccountProvider extends ChangeNotifier {
   int get onlineBridgeCount => _onlineBridgeCount;
   String? get errorMessage => _errorMessage;
 
-  Future<void> loadAccounts() async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+  Future<void> loadAccounts({bool silent = false}) async {
+    if (!silent) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
     try {
       _accounts = await apiService.getAccounts();
       _isServerOnline = true;
+      _errorMessage = null;
       if (_accounts.isNotEmpty) {
         if (_activeAccount == null) {
           _activeAccount = _accounts.first;
@@ -194,11 +207,15 @@ class AccountProvider extends ChangeNotifier {
         _onlineBridgeCount = (bridge['online_count'] as num?)?.toInt() ?? 0;
       } catch (_) {}
     } catch (e) {
-      _isServerOnline = false;
-      _errorMessage = ApiService.formatUserFriendlyError(e);
+      if (!silent) {
+        _isServerOnline = false;
+        _errorMessage = ApiService.formatUserFriendlyError(e);
+      }
       debugPrint('Error loading accounts: $e');
     } finally {
-      _isLoading = false;
+      if (!silent) {
+        _isLoading = false;
+      }
       notifyListeners();
     }
   }

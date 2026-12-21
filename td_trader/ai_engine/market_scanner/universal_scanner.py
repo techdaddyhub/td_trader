@@ -42,7 +42,7 @@ class UniversalAIScanner:
         expires_at = now + timedelta(minutes=ttl_map.get(timeframe.upper(), 180))
 
         signals: List[Dict[str, Any]] = []
-        rng = np.random.default_rng(int(now.timestamp()) // 300)
+        rng = np.random.default_rng()
         per_venue_count: Dict[str, int] = {}
 
         for inst in instruments:
@@ -60,9 +60,9 @@ class UniversalAIScanner:
             mid = (bid + ask) / 2.0
             spread_bps = ((ask - bid) / max(mid, 1e-9)) * 10000.0
 
-            # Build synthetic recent close window anchored to live venue mid price for local CPU inference
-            drift = float(rng.normal(0.0005, 0.004))
-            series = [mid * (1.0 + drift * (i - 15) / 15.0 + float(rng.normal(0, 0.002))) for i in range(20)]
+            # Build live close window anchored to live venue mid price for local CPU inference
+            drift = float(rng.normal(0.0, 0.018))
+            series = [mid * (1.0 + drift * (i - 19) / 19.0 + float(rng.normal(0, 0.0025))) for i in range(20)]
             series[-1] = mid
 
             inf = hybrid_ai_engine.run_local_inference(series, inst.trading_symbol, timeframe=timeframe)

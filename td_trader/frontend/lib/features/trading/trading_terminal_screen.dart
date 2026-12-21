@@ -1,4 +1,5 @@
 // TD TRADER - Unified Trading Terminal Screen with Advanced MT4/MT5 Integration
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -20,6 +21,7 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
   final _slController = TextEditingController(text: '2730.00');
   final _tpController = TextEditingController(text: '2770.00');
   bool _isExecuting = false;
+  Timer? _positionRefreshTimer;
 
   final List<String> _symbols = [
     'XAUUSD',
@@ -69,12 +71,20 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<AccountProvider>(context, listen: false).loadAccounts();
+      if (mounted) {
+        Provider.of<AccountProvider>(context, listen: false).loadAccounts();
+      }
+    });
+    _positionRefreshTimer = Timer.periodic(const Duration(seconds: 12), (_) {
+      if (!mounted) return;
+      Provider.of<AccountProvider>(context, listen: false)
+          .loadAccounts(silent: true);
     });
   }
 
   @override
   void dispose() {
+    _positionRefreshTimer?.cancel();
     _lotsController.dispose();
     _slController.dispose();
     _tpController.dispose();
@@ -364,6 +374,60 @@ class _TradingTerminalScreenState extends State<TradingTerminalScreen> {
                             AppColors.bullishGreen),
                         _buildMetricCol('Server', activeAcct.server,
                             AppColors.textSecondary),
+                      ],
+                    ),
+                    const Divider(color: AppColors.border, height: 14),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.shield,
+                          size: 15,
+                          color: activeAcct.isAutoTradingEnabled
+                              ? AppColors.bullishGreen
+                              : AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            activeAcct.isAutoTradingEnabled
+                                ? 'Auto-Trading ON • Breakeven & Trail Shield'
+                                : 'Auto-Trading OFF (Tap to enable)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: activeAcct.isAutoTradingEnabled
+                                  ? AppColors.bullishGreen
+                                  : AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: 26,
+                          child: Switch(
+                            value: activeAcct.isAutoTradingEnabled,
+                            activeThumbColor: AppColors.bullishGreen,
+                            materialTapTargetSize:
+                                MaterialTapTargetSize.shrinkWrap,
+                            onChanged: (val) async {
+                              try {
+                                await accountProvider.toggleAutoTrading(val);
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                          ApiService.formatUserFriendlyError(
+                                              e)),
+                                      backgroundColor: AppColors.bearishRed,
+                                    ),
+                                  );
+                                }
+                              }
+                            },
+                          ),
+                        ),
                       ],
                     ),
                   ],

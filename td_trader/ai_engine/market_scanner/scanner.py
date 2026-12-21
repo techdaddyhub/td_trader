@@ -4,7 +4,7 @@ Applies technical confluence, market structure analysis, and transparent opportu
 """
 
 from typing import List, Dict, Any, Optional
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import pandas as pd
 from td_trader.ai_engine.market_scanner.market_data_feed import market_data_feed, INSTRUMENT_CATALOG
 from td_trader.ai_engine.technical_analysis.indicators import TechnicalIndicators
@@ -18,9 +18,10 @@ class AIMarketScanner:
     
     def __init__(self):
         self.monitored_instruments: List[str] = list(INSTRUMENT_CATALOG.keys())
-        self.active_timeframes: List[str] = ["M15", "H1", "H4"]
+        self.active_timeframes: List[str] = ["M5", "M15", "M30", "H1", "H4", "D1"]
         self.current_opportunities: List[SignalResponse] = []
         self.last_scan_time: Optional[datetime] = None
+        self.scan_cycle_count: int = 0
 
     def add_monitored_instrument(self, symbol: str):
         if symbol in INSTRUMENT_CATALOG and symbol not in self.monitored_instruments:
@@ -146,7 +147,7 @@ class AIMarketScanner:
                             market_structure=structure.get("last_bos") or structure.get("last_choch") or structure["trend"],
                             status="ACTIVE",
                             ai_rationale=ai_rationale,
-                            created_at=datetime.utcnow(),
+                            created_at=datetime.now(timezone.utc),
                             is_real_time=is_real_time,
                             data_delay_seconds=delay_sec
                         )
@@ -157,7 +158,8 @@ class AIMarketScanner:
         # Sort opportunities descending by score (highest confluence first)
         discovered_opportunities.sort(key=lambda s: s.score, reverse=True)
         self.current_opportunities = discovered_opportunities
-        self.last_scan_time = datetime.utcnow()
+        self.last_scan_time = datetime.now(timezone.utc)
+        self.scan_cycle_count += 1
         return self.current_opportunities
 
     def get_filtered_opportunities(self, params: ScannerFilterParams) -> List[SignalResponse]:

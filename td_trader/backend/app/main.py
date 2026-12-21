@@ -18,6 +18,8 @@ from td_trader.backend.app.models.entities import init_db
 from td_trader.backend.app.models.universal_schema import init_universal_db
 from td_trader.backend.app.api.universal_endpoints import build_universal_routes
 from td_trader.ai_engine.market_scanner.scanner import ai_market_scanner
+from td_trader.ai_engine.auto_trader.smart_autopilot import smart_autopilot_engine
+from td_trader.backend.app.websocket.connection_manager import ws_manager
 from td_trader.backend.app.api.endpoints import (
     register_user, login_user, get_current_user_profile,
     get_scanner_opportunities, trigger_scanner_refresh, get_live_quotes, get_ohlcv_data,
@@ -28,6 +30,7 @@ from td_trader.backend.app.api.endpoints import (
     get_portfolio_summary_handler, submit_order_handler, get_positions_handler, close_position_handler,
     verify_deriv_token_handler, list_deriv_instruments_handler, sync_deriv_market_data_handler,
     mt_bridge_heartbeat_handler, mt_bridge_confirm_handler, mt_bridge_status_handler,
+    get_autopilot_status_handler, update_autopilot_config_handler, run_autopilot_cycle_handler,
     list_journal_entries, websocket_endpoint
 )
 
@@ -108,6 +111,11 @@ routes = [
     Route(f"{settings.API_PREFIX}/bridge/mt/confirm", mt_bridge_confirm_handler, methods=["POST"]),
     Route(f"{settings.API_PREFIX}/bridge/status", mt_bridge_status_handler, methods=["GET"]),
 
+    # Smart Auto-Pilot Autonomous Trading & Capital Shield
+    Route(f"{settings.API_PREFIX}/autopilot/status", get_autopilot_status_handler, methods=["GET"]),
+    Route(f"{settings.API_PREFIX}/autopilot/config", update_autopilot_config_handler, methods=["PUT"]),
+    Route(f"{settings.API_PREFIX}/autopilot/run-cycle", run_autopilot_cycle_handler, methods=["POST"]),
+
     # WebSocket Real-Time Event Bus
     WebSocketRoute("/ws", websocket_endpoint),
     # Universal Multi-Exchange Hybrid AI Platform Endpoints (v3.0.0)
@@ -142,13 +150,51 @@ async def unhandled_exception_handler(request, exc: Exception):
     )
 
 
+async def _autonomous_live_market_loop():
+    """Continuous background engine: keeps market feeds live, updates signals, protects open positions & runs Smart Auto-Pilot."""
+    interval_sec = max(5, int(os.getenv("TD_AUTOPILOT_INTERVAL_SEC", "15")))
+    cycle_num = 0
+    await asyncio.sleep(2)
+    while True:
+        try:
+            cycle_num += 1
+            sync_public = (cycle_num == 1) or (cycle_num % 3 == 0)
+            result = await smart_autopilot_engine.run_cycle(
+                advance_market=True,
+                sync_public_prices=sync_public,
+            )
+            if ai_market_scanner.current_opportunities:
+                await ws_manager.broadcast_event(
+                    "NEW_MARKET_SIGNAL",
+                    ai_market_scanner.current_opportunities[0].model_dump(mode="json"),
+                )
+            for trade in result.get("opened_trades", []):
+                await ws_manager.broadcast_event("AUTOPILOT_TRADE_OPENED", trade)
+        except asyncio.CancelledError:
+            break
+        except Exception as exc:
+            logger.warning("Autonomous market loop cycle error: %s", exc)
+        await asyncio.sleep(interval_sec)
+
+
 @asynccontextmanager
 async def lifespan(app):
     init_db()
     init_universal_db()
-    # Pre-warm scanner
-    asyncio.create_task(asyncio.to_thread(ai_market_scanner.scan_all_markets))
-    yield
+    # Initial fast scan
+    await asyncio.to_thread(ai_market_scanner.scan_all_markets)
+    bg_task = None
+    if os.getenv("TD_DISABLE_BG_LOOP", "false").lower() != "true":
+        bg_task = asyncio.create_task(_autonomous_live_market_loop())
+    try:
+        yield
+    finally:
+        if bg_task is not None:
+            bg_task.cancel()
+            try:
+                await bg_task
+            except asyncio.CancelledError:
+                pass
 
 
 app = Starlette(

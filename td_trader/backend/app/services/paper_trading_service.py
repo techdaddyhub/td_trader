@@ -7,7 +7,7 @@ and tracks balance, equity, and margin.
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 import uuid
-from td_trader.backend.app.models.entities import TradingAccount, Order, Position, TradingJournalEntry
+from td_trader.backend.app.models.entities import TradingAccount, RiskConfiguration, Order, Position, TradingJournalEntry
 from td_trader.ai_engine.market_scanner.market_data_feed import market_data_feed, INSTRUMENT_CATALOG, get_pip_value_per_lot
 from td_trader.ai_engine.voice_engine.voice_service import td_ai_voice_engine
 
@@ -178,6 +178,38 @@ class PaperTradingEngine:
             account.used_margin = max(0.0, account.used_margin - required_margin)
             account.equity = round(account.balance, 2)
             account.free_margin = max(0.0, account.equity - account.used_margin)
+
+            # Update Smart Risk Guardian loss/win counters in real time to protect user funds
+            risk_cfg = db_session.query(RiskConfiguration).filter(
+                RiskConfiguration.account_id == account.id
+            ).first()
+            if risk_cfg:
+                if pos.realized_pnl < 0:
+                    risk_cfg.current_daily_loss = round(
+                        (risk_cfg.current_daily_loss or 0.0) + abs(pos.realized_pnl), 2
+                    )
+                    risk_cfg.current_consecutive_losses = (risk_cfg.current_consecutive_losses or 0) + 1
+                    daily_loss_pct = (
+                        (risk_cfg.current_daily_loss / risk_cfg.daily_starting_equity) * 100.0
+                        if risk_cfg.daily_starting_equity > 0 else 0.0
+                    )
+                    if (
+                        risk_cfg.current_daily_loss >= risk_cfg.max_daily_loss_amount
+                        or daily_loss_pct >= risk_cfg.max_daily_loss_pct
+                    ):
+                        risk_cfg.is_risk_guardian_tripped = True
+                        risk_cfg.trip_reason = (
+                            f"Daily loss capital shield triggered (${risk_cfg.current_daily_loss:.2f} / {daily_loss_pct:.2f}%)."
+                        )
+                        account.is_auto_trading_enabled = False
+                    elif risk_cfg.current_consecutive_losses >= risk_cfg.consecutive_loss_limit:
+                        risk_cfg.is_risk_guardian_tripped = True
+                        risk_cfg.trip_reason = (
+                            f"Consecutive loss shield triggered ({risk_cfg.current_consecutive_losses} losses)."
+                        )
+                        account.is_auto_trading_enabled = False
+                elif pos.realized_pnl > 0:
+                    risk_cfg.current_consecutive_losses = 0
             
             # Record Trading Journal entry
             holding_time_min = int((pos.close_time - pos.open_time).total_seconds() / 60.0)

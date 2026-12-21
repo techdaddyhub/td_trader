@@ -282,6 +282,69 @@ class UniversalMultiExchangePlatformTestSuite(unittest.TestCase):
         self.assertGreater(bdata["total_trades"], 0)
         self.assertGreater(bdata["total_fees_and_funding_usd"], 0.0)
 
+    def test_10_live_signals_and_smart_autopilot_protection(self):
+        from td_trader.ai_engine.market_scanner.market_data_feed import market_data_feed
+        from td_trader.ai_engine.auto_trader.smart_autopilot import smart_autopilot_engine
+        from td_trader.backend.app.models.entities import SessionLocal, Position
+
+        # 1. Market quotes evolve dynamically (never frozen/stagnant)
+        before_bid = market_data_feed.get_latest_quote("EURUSD")["bid"]
+        market_data_feed.advance_live_ticks(roll_candle=True)
+        after_bid = market_data_feed.get_latest_quote("EURUSD")["bid"]
+        self.assertNotEqual(before_bid, after_bid)
+
+        # 2. Switch flexible profile & verify status endpoint
+        cfg_res = self.client.put(
+            "/api/v1/autopilot/config",
+            json={"profile": "ACTIVE", "enabled": True, "cooldown_minutes": 0},
+        )
+        self.assertEqual(cfg_res.status_code, 200, cfg_res.text)
+        self.assertEqual(cfg_res.json()["profile"], "ACTIVE")
+
+        # 3. Run autonomous cycle -> verifies Smart Auto-Pilot opens a Risk-Guarded trade on default PAPER-1001
+        cycle_res = self.client.post(
+            "/api/v1/autopilot/run-cycle",
+            json={"sync_public_prices": False},
+        )
+        self.assertEqual(cycle_res.status_code, 200, cycle_res.text)
+        cdata = cycle_res.json()
+        self.assertGreater(cdata["opportunities_found"], 0)
+
+        # Ensure at least one trade opens across up to 3 cycles if first cycle had no high-score setup
+        opened = list(cdata["opened_trades"])
+        for _ in range(3):
+            if opened:
+                break
+            r = self.client.post("/api/v1/autopilot/run-cycle", json={"sync_public_prices": False})
+            opened.extend(r.json().get("opened_trades", []))
+        self.assertGreaterEqual(len(opened), 1, "Smart Auto-Pilot should open a protected paper trade automatically")
+
+        # 4. Simulate favorable +2R price move and confirm Breakeven Shield + Trailing Stop locks profit!
+        first_trade = opened[0]
+        sym = first_trade["instrument"]
+        direction = first_trade["direction"]
+        entry = first_trade["entry_price"]
+        orig_sl = first_trade["stop_loss"]
+        risk_dist = abs(entry - orig_sl)
+        favorable_px = entry + (risk_dist * 1.8) if direction == "BUY" else entry - (risk_dist * 1.8)
+        market_data_feed.update_tick(sym, bid=favorable_px, ask=favorable_px)
+
+        db = SessionLocal()
+        try:
+            prot = smart_autopilot_engine.protect_open_positions(db)
+            self.assertGreaterEqual(prot["breakeven_moves"], 1)
+            pos = db.query(Position).filter(Position.position_ticket == first_trade["ticket"]).first()
+            if pos and pos.status == "OPEN":
+                if direction == "BUY":
+                    self.assertGreater(pos.stop_loss, entry, "BUY SL must lock above entry at breakeven+")
+                else:
+                    self.assertLess(pos.stop_loss, entry, "SELL SL must lock below entry at breakeven+")
+        finally:
+            db.close()
+
+        # Reset profile back to BALANCED default
+        self.client.put("/api/v1/autopilot/config", json={"profile": "BALANCED", "enabled": True})
+
 
 if __name__ == "__main__":
     unittest.main()

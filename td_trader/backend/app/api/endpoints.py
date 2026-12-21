@@ -3,6 +3,7 @@ Implements routing for Authentication, Multi-Market Scanner, TD AI Voice,
 Smart Risk Guardian, Backtesting Lab, Multi-Account Manager, and Trading Journal.
 """
 
+import asyncio
 import json
 from typing import List, Dict, Any, Optional
 from datetime import datetime
@@ -21,6 +22,7 @@ from td_trader.backend.app.core.security import (
 )
 from td_trader.ai_engine.market_scanner.scanner import ai_market_scanner
 from td_trader.ai_engine.market_scanner.market_data_feed import market_data_feed, INSTRUMENT_CATALOG
+from td_trader.ai_engine.auto_trader.smart_autopilot import smart_autopilot_engine
 from td_trader.ai_engine.voice_engine.voice_service import td_ai_voice_engine, VOICE_PERSONALITIES
 from td_trader.ai_engine.risk_engine.risk_guardian import smart_risk_guardian
 from td_trader.backtesting.simulation.engine import backtest_engine
@@ -155,13 +157,16 @@ async def get_scanner_opportunities(request: Request):
     return JSONResponse([o.model_dump(mode="json") for o in opps])
 
 async def trigger_scanner_refresh(request: Request):
-    opps = ai_market_scanner.scan_all_markets()
+    await market_data_feed.sync_public_live_prices_async()
+    market_data_feed.advance_live_ticks(roll_candle=True)
+    opps = await asyncio.to_thread(ai_market_scanner.scan_all_markets)
     # Broadcast to WebSocket subscribers
     if opps:
         await ws_manager.broadcast_event("NEW_MARKET_SIGNAL", opps[0].model_dump(mode="json"))
     return JSONResponse({
         "status": "SCAN_COMPLETE",
         "total_opportunities": len(opps),
+        "scan_cycle": ai_market_scanner.scan_cycle_count,
         "timestamp": datetime.utcnow().isoformat(),
         "top_ranked": [o.model_dump(mode="json") for o in opps[:5]] if opps else []
     })
@@ -585,6 +590,37 @@ async def list_journal_entries(request: Request):
         return JSONResponse(res)
     finally:
         db.close()
+
+# --- Smart Auto-Pilot Autonomous Trading & Capital Protection Endpoints ---
+async def get_autopilot_status_handler(request: Request):
+    return JSONResponse(smart_autopilot_engine.get_status())
+
+
+async def update_autopilot_config_handler(request: Request):
+    try:
+        data = await request.json()
+        updated = smart_autopilot_engine.update_config(data)
+        await ws_manager.broadcast_event("AUTOPILOT_CONFIG_UPDATED", updated)
+        return JSONResponse(updated)
+    except Exception as exc:
+        return JSONResponse({"detail": str(exc)}, status_code=400)
+
+
+async def run_autopilot_cycle_handler(request: Request):
+    try:
+        body = await request.body()
+        data = json.loads(body) if body else {}
+    except Exception:
+        data = {}
+    sync_public = bool(data.get("sync_public_prices", True))
+    res = await smart_autopilot_engine.run_cycle(
+        advance_market=True,
+        sync_public_prices=sync_public,
+    )
+    if res.get("opened_trades"):
+        await ws_manager.broadcast_event("AUTOPILOT_TRADE_OPENED", res["opened_trades"][0])
+    return JSONResponse(res)
+
 
 # --- WebSocket Route ---
 async def websocket_endpoint(websocket: WebSocket):

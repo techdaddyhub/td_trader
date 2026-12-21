@@ -1,4 +1,5 @@
 // MODULE 1: AI MULTI-MARKET SCANNER SCREEN
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
@@ -19,6 +20,11 @@ class MarketScannerScreen extends StatefulWidget {
 
 class _MarketScannerScreenState extends State<MarketScannerScreen> {
   bool _isSyncing = false;
+  bool _isAutopilotBusy = false;
+  bool _autopilotEnabled = true;
+  String _autopilotProfile = 'BALANCED';
+  int _autoOpenedCount = 0;
+  Timer? _liveRefreshTimer;
 
   @override
   void initState() {
@@ -27,8 +33,126 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
       if (mounted) {
         Provider.of<ScannerProvider>(context, listen: false)
             .fetchOpportunities();
+        _loadAutopilotStatus();
       }
     });
+    _liveRefreshTimer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (!mounted) return;
+      Provider.of<ScannerProvider>(context, listen: false)
+          .fetchOpportunities(silent: true);
+      Provider.of<AccountProvider>(context, listen: false)
+          .loadAccounts(silent: true);
+      _loadAutopilotStatus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _liveRefreshTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadAutopilotStatus() async {
+    try {
+      final status = await apiService.getAutopilotStatus();
+      if (!mounted) return;
+      final stats = (status['stats'] as Map<String, dynamic>?) ?? const {};
+      setState(() {
+        _autopilotEnabled = status['enabled'] == true;
+        _autopilotProfile = (status['profile'] ?? 'BALANCED').toString();
+        _autoOpenedCount =
+            (stats['total_auto_trades_opened'] as num?)?.toInt() ?? 0;
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _toggleAutopilot(bool enabled) async {
+    setState(() => _isAutopilotBusy = true);
+    try {
+      await apiService.updateAutopilotConfig({'enabled': enabled});
+      if (!mounted) return;
+      setState(() => _autopilotEnabled = enabled);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(enabled
+              ? 'Smart Auto-Pilot ACTIVE — Breakeven & Trailing Shield engaged.'
+              : 'Smart Auto-Pilot PAUSED — Existing open trades remain protected.'),
+          backgroundColor:
+              enabled ? AppColors.bullishGreen : AppColors.warningAmber,
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('Auto-Pilot error: $e'),
+              backgroundColor: AppColors.bearishRed),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isAutopilotBusy = false);
+    }
+  }
+
+  Future<void> _setAutopilotProfile(String profile) async {
+    setState(() => _isAutopilotBusy = true);
+    try {
+      await apiService.updateAutopilotConfig({'profile': profile});
+      if (!mounted) return;
+      setState(() => _autopilotProfile = profile);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Auto-Pilot protection preset set to $profile.'),
+          backgroundColor: AppColors.primaryCyan,
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('Profile error: $e'),
+              backgroundColor: AppColors.bearishRed),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isAutopilotBusy = false);
+    }
+  }
+
+  Future<void> _runAutopilotNow() async {
+    if (_isAutopilotBusy) return;
+    setState(() => _isAutopilotBusy = true);
+    final scanner = Provider.of<ScannerProvider>(context, listen: false);
+    final accounts = Provider.of<AccountProvider>(context, listen: false);
+    try {
+      final res = await apiService.runAutopilotCycle();
+      await scanner.fetchOpportunities(silent: true);
+      await accounts.loadAccounts(silent: true);
+      await _loadAutopilotStatus();
+      final opened = (res['opened_trades'] as List?) ?? const [];
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(opened.isNotEmpty
+                ? 'Auto-Pilot opened ${opened.length} protected trade(s)! Check Terminal.'
+                : 'Live cycle complete (${res['opportunities_found']} fresh setups; strict Risk Shield active).'),
+            backgroundColor: opened.isNotEmpty
+                ? AppColors.bullishGreen
+                : AppColors.primaryCyan,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              content: Text('Cycle error: ${ApiService.formatUserFriendlyError(e)}'),
+              backgroundColor: AppColors.bearishRed),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isAutopilotBusy = false);
+    }
   }
 
   Future<void> _syncAndRescan() async {
@@ -405,6 +529,124 @@ class _MarketScannerScreenState extends State<MarketScannerScreen> {
                   '${scanner.opportunities.length} Setups',
                   style: const TextStyle(
                       color: AppColors.textSecondary, fontSize: 11.5),
+                ),
+              ],
+            ),
+          ),
+
+          // Smart Auto-Pilot & Capital Shield Control Bar
+          Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: _autopilotEnabled
+                    ? AppColors.bullishGreen.withValues(alpha: 0.55)
+                    : AppColors.border,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.auto_mode,
+                      size: 16,
+                      color: _autopilotEnabled
+                          ? AppColors.bullishGreen
+                          : AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        _autopilotEnabled
+                            ? 'AUTO-PILOT ON • Shield Active ($_autoOpenedCount)'
+                            : 'AUTO-PILOT PAUSED • Manual Mode',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: _autopilotEnabled
+                              ? AppColors.bullishGreen
+                              : AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 26,
+                      child: Switch(
+                        value: _autopilotEnabled,
+                        activeThumbColor: AppColors.bullishGreen,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        onChanged: _isAutopilotBusy ? null : _toggleAutopilot,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final entry in const [
+                              ['CONSERVATIVE', 'SAFE'],
+                              ['BALANCED', 'SMART'],
+                              ['ACTIVE', 'ACTIVE'],
+                            ])
+                              Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: ChoiceChip(
+                                  label: Text(entry[1],
+                                      style: const TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.bold)),
+                                  selected: _autopilotProfile == entry[0],
+                                  selectedColor: AppColors.binanceGold
+                                      .withValues(alpha: 0.25),
+                                  backgroundColor: AppColors.surfaceLight,
+                                  labelStyle: TextStyle(
+                                    color: _autopilotProfile == entry[0]
+                                        ? AppColors.binanceGold
+                                        : AppColors.textSecondary,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  onSelected: _isAutopilotBusy
+                                      ? null
+                                      : (_) => _setAutopilotProfile(entry[0]),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.binanceGold,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: _isAutopilotBusy ? null : _runAutopilotNow,
+                      child: Text(
+                        _isAutopilotBusy ? '...' : 'AUTO SCAN',
+                        style: const TextStyle(
+                            fontSize: 10.5, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

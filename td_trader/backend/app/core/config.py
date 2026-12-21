@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 class Settings(BaseModel):
     PROJECT_NAME: str = "TD TRADER"
-    VERSION: str = "3.0.0"
+    VERSION: str = "3.1.0"
     TAGLINE: str = "Trade Smarter. Think Faster. Let AI Explain."
     OWNER: str = "TechDaddy"
     COPYRIGHT: str = "Copyright © 2026 TechDaddy. All rights reserved."
